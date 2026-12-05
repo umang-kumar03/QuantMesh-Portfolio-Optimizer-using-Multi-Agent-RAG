@@ -77,6 +77,9 @@ For **public multi-user** deployment use `cloud_app.py`, `QUANTMESH_BACKEND=post
 
 There is no execution engine, tax model, liquidity model, guaranteed maximum-Sharpe optimum, managed off-site backup, public account registration or formal security certification.
 
+For an adjusted historical upload with four stocks, see the
+[real-data walkthrough and verified results](docs/real-data-validation.md).
+
 ## Testing and release evidence
 
 ```bash

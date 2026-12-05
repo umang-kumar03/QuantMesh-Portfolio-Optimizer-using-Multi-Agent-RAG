@@ -195,7 +195,11 @@ def test_csv_upload_ui_validates_and_reports_unverified_provenance(tmp_path, mon
 
 
 @pytest.mark.parametrize("raw", [b"", b"Date,A,B\n"+b"invalid-date,1,2\n"*61,
-                                sample_prices(periods=126).to_csv().replace("Date,", "Wrong,").encode()])
+                                sample_prices(periods=126).to_csv().replace("Date,", "Wrong,").encode(),
+                                ("Date,A,B\n" + "".join(
+                                    f"ignored,{day.date()},1,2\n"
+                                    for day in pd.bdate_range("2020-01-01", periods=61)
+                                )).encode()])
 def test_invalid_csv_upload_stops_dashboard_safely(tmp_path, monkeypatch, raw):
     monkeypatch.setenv("QUANTMESH_DB", str(tmp_path / "research.db"))
     monkeypatch.setattr("streamlit.file_uploader", lambda *_a, **_kw: SimpleNamespace(getvalue=lambda: raw))

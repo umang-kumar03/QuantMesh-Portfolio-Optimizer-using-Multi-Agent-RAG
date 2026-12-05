@@ -42,6 +42,8 @@ def read_csv(raw: bytes) -> pd.DataFrame:
         if len(headers) != len(set(headers)):
             raise ValueError("CSV column names must be unique.")
         frame = pd.read_csv(BytesIO(raw))
+        if not isinstance(frame.index, pd.RangeIndex):
+            raise ValueError("Each CSV row must match the header column count.")
         if frame.columns[0] != "Date":
             raise ValueError("First CSV column must be Date.")
         return validate_prices(frame.set_index("Date"))

@@ -2,9 +2,19 @@
 
 **Live app:** https://quantmesh-portfolio-optimizer-using-multi-agent-rag-7ujd3x7e8m.streamlit.app/
 
-> Access is sign-in gated. The operator creates demo accounts privately; there are no public/default passwords or signup links. Do not put credentials into screenshots, URLs, issue comments or the repository.
+> The owner confirmed that the linked deployment worked in their browser. All nine guest pages were exercised in local Chromium. Independent hosted verification remains blocked by Cloud network policy. [Verification report](expansion-verification.md)
 
-## Five-minute walkthrough
+## Guest walkthrough
+
+1. Open the demo. The account-free guest entry point is `public_app.py`. To follow this guide on a local instance, run `streamlit run public_app.py`.
+2. Upload a CSV of daily prices you can share. Use `Date` as the first column and one column per asset.
+3. Explore the sidebar pages: **Overview**, **Market Data**, **Optimization**, **Efficient Frontier**, **Risk Analytics**, **Backtesting**, **Multi-Agent Research**, **Reports** and **Methodology**.
+4. Select a strategy, inspect the frontier and risk metrics, and run a monthly or quarterly walk-forward backtest.
+5. Upload a PDF or text file in **Multi-Agent Research** to inspect cited passages. Open **Reports** to export results.
+
+## Authenticated workspace walkthrough
+
+Use these steps on a separately configured `cloud_app.py` deployment with an operator-provisioned account. Keep credentials out of screenshots, URLs, issue comments and the repository.
 
 | Step | Screen | Action | What to look for |
 |---|---|---|---|
@@ -36,7 +46,7 @@ For optional visuals, use a clean **synthetic** data session; crop browser chrom
 
 Recommended public screenshots, when sanitized and approved by the operator: **Sample performance chart**, **synthetic allocation and correlation heatmap**, **research agent citation panel**. This repository's README uses a text architecture diagram instead.
 
-## Validation boundaries (as of October 27, 2026)
+## Authenticated deployment validation on October 27, 2026
 
 The operator's live browser walkthrough reported successful sign-in/out, saved-snapshot persistence, interactive optimizers, risk charts, optional consented Groq response, price/weights/report downloads, CSV import and real Yahoo adjusted-history success. Alpha Vantage premium entitlement remained unavailable; its friendly limitation message was shown. Separate CI tests cover code paths with fixtures, not all live providers, account isolation in production or device-specific browser behavior.
 

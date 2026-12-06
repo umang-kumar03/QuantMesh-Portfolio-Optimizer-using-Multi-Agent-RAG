@@ -4,7 +4,7 @@
 
 [**Live Streamlit demo**](https://quantmesh-portfolio-optimizer-using-multi-agent-rag-7ujd3x7e8m.streamlit.app/) · [Architecture](docs/architecture.md) · [Guided demo](docs/demo-guide.md) · [Validation](docs/production-readiness-audit.md) · [Security](docs/security.md)
 
-> **Demo access:** The public URL opens a **sign-in-gated** research workspace. Accounts are provisioned privately by the operator; there are no public default credentials or public sign-up. The app does not place trades or offer investment advice.
+> **Deployment status:** The project owner manually confirmed that the linked Streamlit deployment opened and worked in their browser. Prior automated local Chromium testing exercised all nine pages of the upload-only guest app. The Cloud network policy blocked independent hosted testing, so anonymous access, the deployed revision and hosted nine-page coverage remain independently unverified. [Verification report](docs/expansion-verification.md)
 
 ## What it does
 
@@ -19,16 +19,11 @@
 | **Research exports** | CSV prices/weights, structured JSON reports and owner-scoped saved research |
 | **Protected access** | Provisioned multi-user accounts, scrypt password hashes, revocable one-hour sessions, request limits and Neon PostgreSQL storage |
 
-### Live demo walkthrough
+### Guest research workflow
 
-1. Sign in using an **operator-provisioned** account. (The login gate is intentional.)
-2. Select **Sample market** to evaluate the same reproducible, explicitly synthetic data without using provider keys.
-3. Compare **Minimum variance** and **Maximum Sharpe**; inspect performance, target weights, correlations and drawdowns.
-4. Under **Research agents**, examine methodology citations. The optional AI button sends only a consented question, summary metrics and selected methodology to the configured provider.
-5. Under **Data & export**, download CSV/JSON results; under **Saved research**, save and reopen a snapshot within your own account.
-6. For external data, choose **Yahoo Finance** or upload a CSV. Alpha Vantage's adjusted daily endpoint requires compatible premium access and is **not** silently replaced with unadjusted closes.
+The guest entry point, `public_app.py`, accepts a daily price CSV and requires no account or provider credentials. Use **Optimization**, **Efficient Frontier**, **Risk Analytics** and **Backtesting** to explore the results. **Multi-Agent Research** retrieves cited passages from uploaded PDF or text sources, and **Reports** offers research exports.
 
-See the [guided demo and screenshot/privacy notes](docs/demo-guide.md) for exact controls and expected states.
+The [guided demo](docs/demo-guide.md) covers the guest workflow and the separate account-based workspace for saved research and configured data providers.
 
 ## Architecture
 
@@ -107,7 +102,9 @@ python -m pip check
 
 [CI](https://github.com/umang-kumar03/QuantMesh-Portfolio-Optimizer-using-Multi-Agent-RAG/actions) runs Python 3.11/3.12 with a disposable PostgreSQL 17 database, plus a pinned-dependency audit. An earlier full production-readiness review recorded **236 passing tests**; later Alpha Vantage guidance added regression tests. Check the latest green workflow for current results. Some provider tests use **mocked** HTTP responses rather than paid or production credentials.
 
-**Manually checked on October 27, 2026** (owner-led browser walkthrough): authenticated sign-in/out, minimum-variance and maximum-Sharpe UI, risk charts, consented Groq explanation, CSV/JSON downloads, saved research across refresh/re-login, CSV upload and **non-synthetic Yahoo Finance** history. This is a functional smoke test—not an uptime, performance or penetration-test guarantee. Alpha Vantage premium adjusted-price access remained unavailable; its error handling was checked.
+**Earlier authenticated deployment, October 27, 2026** (owner-led browser walkthrough): authenticated sign-in/out, minimum-variance and maximum-Sharpe UI, risk charts, consented Groq explanation, CSV/JSON downloads, saved research across refresh/re-login, CSV upload and **non-synthetic Yahoo Finance** history. This is a functional smoke test—not an uptime, performance or penetration-test guarantee. Alpha Vantage premium adjusted-price access remained unavailable; its error handling was checked.
+
+The expansion verification recorded **262 passing local tests** and a successful historical eight-stock comparison. Cloud network policy blocked Yahoo Finance access for the planned 2015–2024 eight-ETF benchmark. See the [comparison and provenance](docs/research-expansion.md) and the [expansion CI run](https://github.com/umang-kumar03/QuantMesh-Portfolio-Optimizer-using-Multi-Agent-RAG/actions/runs/47609675422).
 
 For evidence boundaries and operator checks see [production-readiness audit](docs/production-readiness-audit.md) and [public-demo security checklist](docs/public-demo-security-checklist.md).
 

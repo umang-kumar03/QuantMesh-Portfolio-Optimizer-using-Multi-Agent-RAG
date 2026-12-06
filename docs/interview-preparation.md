@@ -14,7 +14,15 @@ The research question is how portfolio methods trade expected return against ris
 
 **Hinglish summary.** Pehle past prices se weights fit karte hain. Phir future returns ko sirf evaluation ke liye use karte hain. Har rebalance mein transaction cost aur weight drift count hote hain. Research panel source ka actual text aur page dikhata hai.
 
-## Verified CV bullets
+## CV project description
+
+**QuantMesh | Portfolio Optimization and Multi-Agent Research** · Python, Streamlit, CVXPY, FAISS
+
+Built a nine-page Streamlit research dashboard with seven portfolio strategies, a 44-point constrained efficient frontier, transaction-cost-aware walk-forward backtesting and cited PDF/text retrieval. On an eight-stock historical holdout, minimum variance recorded 12.74% annualized volatility versus 20.01% for equal-weight buy-and-hold, with CAGR of 9.43% versus 27.51%.
+
+[Live demo](https://quantmesh-portfolio-optimizer-using-multi-agent-rag-7ujd3x7e8m.streamlit.app/) · [Results and methodology](research-expansion.md)
+
+### Alternate CV bullets
 
 - Built a Streamlit quantitative research dashboard with seven portfolio strategies, a 44-point constrained efficient frontier, and monthly/quarterly walk-forward evaluation.
 - On a named eight-stock chronological holdout, minimum variance reduced realized annualized volatility from 20.01% to 12.74% versus equal-weight buy-and-hold, with lower realized CAGR.
@@ -232,7 +240,7 @@ The research question is how portfolio methods trade expected return against ris
 
 96. **Why do you separate local and host evidence?** A local Chromium run validates local code. Hosted dependency, routing and configuration can differ.
 
-97. **What was the publishing gate?** The owner asked to authorize the push separately, so the work is staged as a local commit for review.
+97. **What deployment evidence is available?** The owner confirmed the hosted URL worked in their browser. Local Chromium covered all nine guest pages. Cloud network policy blocked independent hosted testing.
 
 98. **How should the CV describe the agents?** Describe a four-stage research workflow with deterministic computation and cited local retrieval. Avoid claims of autonomous trading.
 

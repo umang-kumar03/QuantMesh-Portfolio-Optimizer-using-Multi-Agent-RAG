@@ -32,16 +32,17 @@ baseline application and adds an advanced workspace and standalone guest app.
   no matches before changes. A pattern scanner cannot certify whether
   arbitrary public text is confidential.
 
-## Publication and remaining evidence
+## Publication and completion status
 
-- The planned 2015–2024 eight-ETF benchmark needs Yahoo network access.
-  The executed comparison uses the separately identified eight-stock snapshot.
-- The private provider integration uses mocked responses in the new document
-  generation tests. No real provider credential was used in that run.
-- The user requested separate permission before GitHub publication. The branch
-  remains local, so remote CI for the expansion has not run.
-- Streamlit Community Cloud management is blocked by the running environment's
-  egress policy. Hosted guest access, deployed commit and hosted smoke tests
-  remain pending. The existing private deployment uses its own entrypoint.
-- The CV text was not available for direct comparison. The interview document
-  includes replacement bullets grounded in the executed comparison.
+| Check | Evidence |
+| --- | --- |
+| Hosted deployment | The project owner manually confirmed the live Streamlit URL opened and worked in their browser. |
+| Independent hosted smoke test | Cloud egress policy blocked requests to the homepage and `/_stcore/health`. Anonymous access, the deployed commit and hosted navigation remain independently unverified. |
+| Local guest smoke test | The prior local Chromium run exercised all nine pages at desktop and mobile viewport sizes, including CSV upload, a monthly refit, source citation and report downloads. |
+| GitHub CI | The expansion merged in `e6b644d`. [QuantMesh checks passed on that commit](https://github.com/umang-kumar03/QuantMesh-Portfolio-Optimizer-using-Multi-Agent-RAG/actions/runs/47609675422). |
+| Historical comparison | The executed eight-stock comparison covered seven strategies and a 44-point frontier. On the 2014–2017 holdout, minimum variance recorded 12.74% annualized volatility versus 20.01% for equal-weight buy-and-hold, and 9.43% CAGR versus 27.51%. [Methodology and provenance](research-expansion.md) |
+| Eight-ETF benchmark | Cloud egress policy blocked Yahoo Finance access for the planned 2015–2024 benchmark. ETF results remain unavailable. |
+| Private provider tests | The new document generation tests used mocked provider responses. |
+| CV project description | [Ready-to-paste CV entry and supporting bullets](interview-preparation.md#cv-project-description). |
+
+[Live Streamlit deployment](https://quantmesh-portfolio-optimizer-using-multi-agent-rag-7ujd3x7e8m.streamlit.app/)

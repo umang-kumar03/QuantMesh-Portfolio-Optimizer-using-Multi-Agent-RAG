@@ -80,6 +80,23 @@ There is no execution engine, tax model, liquidity model, guaranteed maximum-Sha
 For an adjusted historical upload with four stocks, see the
 [real-data walkthrough and verified results](docs/real-data-validation.md).
 
+## Advanced research workspace
+
+Enable **Advanced research workspace** in the private app, or run the standalone
+upload-only guest entrypoint with `streamlit run public_app.py`. The guest app
+uses no account database or provider credentials. Use the private entrypoint for
+authenticated journals and existing provider features.
+
+The advanced workflow includes seven allocation strategies, a selectable
+44-point efficient frontier, walk-forward rebalancing, risk and statistical
+analytics, cited PDF/text retrieval, and portfolio PDF exports. See the
+[methodology, provenance and verified comparison](docs/research-expansion.md)
+and the [seven executed notebooks](notebooks/).
+
+[Research architecture](docs/images/research-architecture.svg) ·
+[Dashboard screenshot](docs/images/research-frontier.png) ·
+[Verification report](docs/expansion-verification.md)
+
 ## Testing and release evidence
 
 ```bash
@@ -102,3 +119,8 @@ For evidence boundaries and operator checks see [production-readiness audit](doc
 [Security](docs/security.md) · [Roadmap](docs/roadmap.md)
 
 **Disclaimer:** Research and educational software only. Historical backtests, optimized allocations and AI explanations are not investment advice or predictions.
+
+## License
+
+QuantMesh source and project documentation are available under the
+[MIT License](LICENSE). Historical data retains its upstream usage terms.

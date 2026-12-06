@@ -7,10 +7,10 @@ import re
 import streamlit as st
 
 
-def download(target, label: str, data: bytes | str, filename: str, mime: str):
-    if os.environ.get("QUANTMESH_AUTH_MODE", "single-user") != "multi-user":
+def download(target, label: str, data: bytes | str, filename: str, mime: str, *, session_only=False):
+    if not session_only and os.environ.get("QUANTMESH_AUTH_MODE", "single-user") != "multi-user":
         return target.download_button(label, data, filename, mime)
-    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", filename) or mime not in {"text/csv", "application/json"}:
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", filename) or mime not in {"text/csv", "application/json", "application/pdf", "image/png"}:
         raise ValueError("Unsupported private export type.")
     raw = data.encode() if isinstance(data, str) else data
     encoded = base64.b64encode(raw).decode("ascii")

@@ -29,6 +29,10 @@ st.caption("◈ QUANTMESH  /  RESEARCH WORKSPACE")
 st.title("Clarity in every allocation.")
 st.write("Build a portfolio, challenge its assumptions, and follow the evidence.")
 owner = require_user(st)
+if st.sidebar.toggle("Advanced research workspace"):
+    from quantmesh.research_ui import render
+    render()
+    st.stop()
 cache_path = os.environ.get("QUANTMESH_CACHE_DB", ".quantmesh/market.sqlite3")
 provenance = {}
 

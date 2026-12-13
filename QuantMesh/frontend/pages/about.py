@@ -11,8 +11,7 @@ def render() -> None:
     st.title("About QuantMesh")
     s = get_settings()
     st.markdown("""
-**Objective.** Help an investor decide how to split a budget across chosen NSE stocks using data, validated machine
-learning, risk models and mathematical optimisation — and be honest about uncertainty.
+**Objective.** Help an investor decide how to split a budget across chosen NSE stocks using data, statistical forecasts, risk models and mathematical optimisation — and be honest about uncertainty.
 
 **Business problem.** Which stocks look attractive, how risky are they, how are they correlated, how much should go
 into each, which strategy suits my risk tolerance, and how would it have done historically?
@@ -28,7 +27,7 @@ Plotly, Matplotlib, Streamlit, FastAPI, Pydantic, LangGraph, Sentence Transforme
                 f"benchmark, {s.raw['data']['start_date']} → {s.raw['data']['end_date']} (exclusive). Unseen holdouts: "
                 f"{', '.join(s.unseen_stocks)}.")
     ms = model_status()
-    st.markdown(f"**Current model artifact:** {ms.get('model_name', 'not trained')} "
+    st.markdown(f"**Research selection:** {ms.get('model_name', 'not trained')} "
                 f"({ms.get('data_mode', '-')} data). Project statistics are only shown where verified.")
     st.subheader("Methodology")
     st.markdown("""

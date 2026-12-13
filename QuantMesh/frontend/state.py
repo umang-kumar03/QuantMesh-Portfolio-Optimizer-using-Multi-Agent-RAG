@@ -60,3 +60,10 @@ def demo_banner() -> None:
         st.warning("**OFFLINE DEMO MODE — SYNTHETIC DATA.** Prices, forecasts and backtests on this screen are "
                    "generated for demonstration and are not real market results. Restart in live mode "
                    "for genuine market results.", icon="⚠️")
+
+
+def forecast_method(status: dict) -> str:
+    eligibility = status.get("eligibility", {})
+    if any(eligibility.get(group) for group in ("seen", "unseen")):
+        return f"{status['model_name']} for eligible stocks and statistical fallback for the rest."
+    return "Statistical fallback (shrunk historical mean). Each stock’s estimate is blended with a pooled mean."

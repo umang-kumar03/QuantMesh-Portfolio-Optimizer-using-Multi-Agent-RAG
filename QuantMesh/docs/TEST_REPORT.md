@@ -27,12 +27,22 @@ The default INR 1,000,000 analysis used Reliance, TCS, Infosys, HDFC Bank and IT
 
 None beat the index. The benchmark uses index prices, while equity returns use adjusted prices. Selection combines several criteria and does not maximize realized return. Risk Parity returned −15.62% in the evaluation window beginning 1 December 2025, versus −1.07% for the index. These historical results use today's stock universe and carry survivorship bias.
 
+## ML Research Lab release checks
+
+Two clean exports of the staged Git files were tested on Linux with Python 3.12.14. Neither included a local database, raw market cache, private uploads, secrets or an LLM key.
+
+- From the repository root, `streamlit run QuantMesh/app.py --server.headless true --server.address 0.0.0.0 --server.port 8601` returned a healthy status and served the HTML shell. Streamlit AppTest then executed the actual pages, both sliders, real portfolio analysis and report exports. SQLite initialized from scratch, contained 6,855 Yahoo equity records for five selected stocks and passed its integrity check. This interactive window includes warm-up and recent sessions, separate from the frozen development sample.
+- All 11 sections rendered. Switching through the five trained candidates and two baselines in ML Research Lab kept the same portfolio analysis ID. Both seen and unseen RMSE values matched the archived metrics for each of the seven series. Portfolio forecasts used the shrunk historical mean. Peak process RSS during this AppTest run was 374 MiB.
+- A second environment installed only the runtime requirements from the local package cache. All 107 packages passed `uv pip check`. A fresh launch created SQLite, opened the lab and validated and added TITAN.NS through the custom stock input. Peak process RSS was 354 MiB after Home, 395 MiB after the lab and 424 MiB after stock selection. XGBoost and LightGBM were absent from the startup imports.
+- All 29 published artifact checksums and 31 raw data checksums matched. The release changed no original notebooks, model binaries, metrics or historical datasets. Tests used separate temporary directories. Training in the smoke test fits only the development splits, with no promotion or tuning against test scores.
+- Measurements cover individual local processes. Concurrent sessions and large uploads can increase memory. The deployment browser failed before the Community Cloud dashboard loaded. No public URL was verified. Use the [deployment steps](DEPLOYMENT.md) for the hosted check.
+
 ## Automated checks
 
-`python -m pytest -o addopts="" -v tests` passed all 73 checks in 198.82 seconds on Python 3.12.14. The run covered 58 unit, 7 integration and 8 end-to-end cases. Streamlit and API startup checks ran locally. Community Cloud deployment remains unverified.
+`python -m pytest -o addopts="" -v tests` passed all 75 checks in 273.45 seconds on Python 3.12.14. The run covered 60 unit, 7 integration and 8 end-to-end cases. Streamlit and API startup checks ran locally. Community Cloud deployment remains unverified.
 
 ## Reproduction
 
-Run the scripts in the [README](../README.md) in order. The full suite uses the downloaded snapshot in temporary storage and requires internet for additional symbols and recent prices. Isolated software tests also check mathematical identities, invalid inputs and error handling. No test artifact supplies application results.
+Follow the verification section of the [README](../README.md). The full suite uses the downloaded snapshot in temporary storage and requires internet for additional symbols and recent prices. Isolated software tests also check mathematical identities, invalid inputs and error handling. No test artifact supplies application results.
 
 From the QuantMesh directory, run `sha256sum -c artifacts/audit/SHA256SUMS` to check the published run. A new run can change hashes because vendors revise adjusted prices, live data moves, and timing fields vary. The raw provider snapshots and SQLite files stay local. [PDF report](../artifacts/reports/live/QuantMesh.pdf) · [Candidate scores](../artifacts/metrics/Candidate_Audit.csv) · [Backtest](../artifacts/reports/live/backtest_results.csv)

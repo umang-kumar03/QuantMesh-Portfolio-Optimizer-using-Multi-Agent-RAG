@@ -2,13 +2,10 @@
 from __future__ import annotations
 
 import numpy as np
-from lightgbm import LGBMRegressor
 from sklearn.base import BaseEstimator, RegressorMixin
-from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from xgboost import XGBRegressor
 
 MODEL_NAMES = ["linear_regression", "ridge", "random_forest", "xgboost", "lightgbm"]
 BASELINE_NAMES = ["zero_return", "historical_mean"]
@@ -48,11 +45,17 @@ def build_model(name: str, params: dict | None = None, random_state: int = 42):
     if name == "ridge":
         return Pipeline([("scaler", StandardScaler()), ("model", Ridge(**params))])
     if name == "random_forest":
+        from sklearn.ensemble import RandomForestRegressor
+
         return RandomForestRegressor(random_state=random_state, n_jobs=-1, **params)
     if name == "xgboost":
+        from xgboost import XGBRegressor
+
         return XGBRegressor(objective="reg:squarederror", tree_method="hist", random_state=random_state,
                             n_jobs=-1, verbosity=0, **params)
     if name == "lightgbm":
+        from lightgbm import LGBMRegressor
+
         return LGBMRegressor(random_state=random_state, n_jobs=-1, verbose=-1, **params)
     if name == "zero_return":
         return ZeroReturnBaseline()

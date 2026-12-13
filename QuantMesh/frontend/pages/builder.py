@@ -5,9 +5,10 @@ import streamlit as st
 
 from frontend.formatting import inr
 from frontend.navigation import goto
-from frontend.state import demo_banner
+from frontend.state import demo_banner, forecast_method
 from quantmesh.config import get_settings
 from quantmesh.data.collector import validate_ticker
+from quantmesh.ml.registry import model_status
 from quantmesh.optimization.optimizer import check_feasibility
 from quantmesh.optimization.risk_profile import risk_profile
 from quantmesh.services.analysis import run_analysis
@@ -46,7 +47,7 @@ def render() -> None:
     demo_banner()
     s = get_settings()
     st.title("Portfolio Builder")
-    st.caption("Configure your investment preferences")
+    st.caption(f"Forecast method · {forecast_method(model_status())}")
 
     amount = st.number_input("Investment Amount (₹)", min_value=1000, max_value=10_000_000_000,
                              value=int(s.raw["app"]["default_investment"]), step=10000, format="%d")

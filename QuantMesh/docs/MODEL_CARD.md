@@ -36,6 +36,14 @@ constant forecast has no rank correlation. Neither group qualified for ML deploy
 Live estimates use the historical fallback. The saved final artifact records the baseline,
 and the five fitted estimators are under `artifacts/models/candidates/`.
 
+## ML Research Lab and portfolio use
+
+The lab displays frozen results for run `v20261213201327`. It compares five trained models and both baselines. The versioned chart series reproduce each archived test RMSE. Scatter plots sample up to 3,000 points per cohort for display. All observations enter the metrics. No tuning occurs in the UI.
+
+The current live forecast uses 50% of each stock’s trailing 252-session mean daily return compounded over 20 sessions and 50% of the pooled 20-session training mean. The historical-mean benchmark uses the pooled value alone. The zero-return benchmark always predicts zero. The walk-forward fallback computes its pool from trailing data available on the decision date.
+
+The [future research protocol](../research/README.md) requires a later untouched evaluation period, separate validation and explicit review before any replacement. Historical results stay frozen.
+
 ## Intended use
 Educational decision support: a noisy prior for expected returns feeding a constrained optimiser.
 

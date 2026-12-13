@@ -1,8 +1,8 @@
 # QuantMesh — AI-Powered Portfolio Optimization and Financial Decision Intelligence
 
 QuantMesh helps an investor decide **how much to invest in each selected NSE stock**. It collects market data, stores
-and integrates it with SQL, engineers 20 financial features, forecasts 20-trading-day returns with chronologically
-validated ML models (or a documented statistical fallback), measures risk, optimises five portfolio strategies under
+and integrates it with SQL, engineers 20 financial features, estimates 20-trading-day returns with a
+shrunk historical mean, measures risk, optimises five portfolio strategies under
 the investor's risk tolerance and allocation cap, backtests them, recommends one, and converts it into rupees and whole
 shares. Optional **FinSight** answers questions about annual reports with page citations. A **LangGraph** workflow
 coordinates five agents; **Streamlit** and **FastAPI** share one Python service layer.
@@ -47,31 +47,39 @@ Details: `docs/ARCHITECTURE.md`.
 | Agents | Supervisor, Data Intelligence, Quantitative Analysis, Financial RAG, Portfolio Strategy |
 | Storage | SQLite (`data/QuantMesh.db`) |
 
-## Quick start
+## Run the portfolio app
+
+Use Python 3.12 from the QuantMesh directory.
+
 ```bash
 python -m venv .venv
-# Linux/macOS: source .venv/bin/activate      Windows (PowerShell): .venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt               # + requirements-rag.txt for semantic embeddings (optional, PyTorch)
-cp .env.example .env                          # Windows: copy .env.example .env
-
-python scripts/initialize_database.py         # tables, views, indexes
-python scripts/download_market_data.py        # 30 stocks + Nifty 50 from Yahoo Finance → data/raw/, SQLite
-python scripts/prepare_dataset.py             # UNION ALL, LEFT JOIN, cleaning, features, targets, splits
-python scripts/train_models.py                # 5 models + 2 baselines, purged CV tuning, selection, tests, artifact
-python scripts/audit_candidates.py           # evaluate the five frozen candidates after selection
-python scripts/verify_app.py                 # exercise all pages and export the live report
-python scripts/evaluate_models.py             # print registry entry and evaluation files
-
-streamlit run app.py                          # UI  → http://localhost:8501
-uvicorn backend.main:app --reload             # API → http://127.0.0.1:8000/docs
-pytest -q                                     # isolated tests using the verified snapshot and Yahoo access
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+streamlit run app.py
 ```
-Optional: `python scripts/run_demo.py` (brief's scenario at 27/50/85 % risk tolerance + edge cases) and
-`python scripts/run_backtest.py --stocks RELIANCE.NS TCS.NS INFY.NS HDFCBANK.NS ITC.NS`.
 
-**Offline demonstration:** add `--synthetic-demo` to any script, or start a separate app process with `QUANTMESH_DATA_MODE=synthetic_demo`. Synthetic
-data is labelled everywhere and stored separately (`QuantMesh_demo.db`, `artifacts/models/demo/`, …).
-Training time on a laptop: roughly 2–5 minutes (`--quick` for a smoke run).
+On Windows, activate with `.venv\Scripts\activate`. The app initializes SQLite and collects Yahoo Finance prices on demand. The Streamlit app calls the service layer directly. FastAPI is optional. FinSight supports extractive answers without an API key. Use only public reports on a public instance.
+
+## ML Research Lab
+
+The fifth navigation section compares training, validation, tuning, feature importance, seen and unseen results. Select a model or baseline to change both scatter plots and the residual histogram. The selection never changes the portfolio. The live fallback blends each stock's trailing estimate with a pooled historical mean. A zero forecast is the winning comparison baseline, a different calculation.
+
+See the [roadmap and future promotion rules](research/README.md) and the [deployment guide](docs/DEPLOYMENT.md). The archived holdout is closed. No further experiments are needed to deploy.
+
+## Verification and reproduction
+
+```bash
+python -m pip install -r requirements-dev.txt
+sha256sum -c artifacts/audit/SHA256SUMS
+python scripts/verify_app.py
+# Only when a local verified raw snapshot is missing
+python scripts/download_market_data.py --full-refresh
+python -m pytest -o addopts="" -v tests
+```
+
+The UI check writes fresh exports under `artifacts/reports/verification/<analysis-id>/`. The test suite runs its training smoke check in temporary storage. It does not update published weights, change model selection or use test scores to tune models.
+
+To reproduce the historical experiment, use a disposable copy with the same data vintage. After downloading, run `scripts/prepare_dataset.py`, `scripts/train_models.py`, `scripts/audit_candidates.py` and `scripts/evaluate_models.py` in order using Python. These scripts write to the copy's model and metric directories. Never use this procedure to select a model on the closed test set.
 
 ## How it works
 * **Data collection** — `quantmesh/data/collector.py`: ticker validation, retries, timeouts, empty-data detection,
@@ -91,7 +99,7 @@ Training time on a laptop: roughly 2–5 minutes (`--quick` for a smoke run).
 * **RAG** — `docs/RAG_METHODOLOGY.md`: PyMuPDF, page-scoped chunks, FAISS, cited answers, injection flagging.
 * **Agentic AI** — `docs/AGENT_ARCHITECTURE.md`: LangGraph state graph with a rule-based supervisor. No LLM computes
   numbers; the workflow runs without an API key.
-* **Streamlit app** — Home, Portfolio Builder, Data & Features, Market Analysis, Model Performance, Risk Analysis,
+* **Streamlit app** — Home, Portfolio Builder, Data & Features, Market Analysis, ML Research Lab, Risk Analysis,
   Portfolio Results, Backtesting, Financial RAG, AI Agents, About. PDF + CSV downloads.
 * **FastAPI** — `docs/API_REFERENCE.md`.
 
@@ -101,7 +109,7 @@ splits → training → tuning → final evaluation → risk → optimisation �
 modules as the app, run sequentially from a fresh environment, contain no stored outputs, and include Colab setup cells.
 
 ## Testing
-`pytest -q` runs 73 tests using real price histories and isolated unit checks (data, SQL, features, leakage, splits, models, fallback, risk,
+`pytest -q` runs 75 tests using real price histories and isolated unit checks (data, SQL, features, leakage, splits, models, fallback, risk,
 optimisation constraints and slider effects, backtest look-ahead/next-session/costs, RAG citations and injection,
 LangGraph routing and logs, FastAPI, Streamlit start-up, end-to-end scenario). Results: `docs/TEST_REPORT.md`.
 

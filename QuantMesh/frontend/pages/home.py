@@ -6,7 +6,7 @@ import streamlit as st
 from frontend import charts
 from frontend.components import cards
 from frontend.navigation import goto
-from frontend.state import demo_banner, metrics_file
+from frontend.state import demo_banner, forecast_method, metrics_file
 from quantmesh.config import get_settings
 from quantmesh.database import db
 from quantmesh.ml.registry import model_status
@@ -25,8 +25,8 @@ def render() -> None:
         st.subheader("What QuantMesh does")
         st.markdown(
             "An investor has a budget and a list of stocks but does not know how much to put in each. QuantMesh "
-            "collects market data, cleans it, engineers 20 financial features, forecasts 20-day returns with a "
-            "validated ML model (or a documented statistical fallback), measures risk, optimises five portfolio "
+            "collects market data, cleans it, engineers 20 financial features, estimates 20-day returns, "
+            "measures risk, optimises five portfolio "
             "strategies under your constraints, backtests them, and recommends one according to your risk tolerance. "
             "Optional FinSight reads annual reports and answers questions with page citations.")
         st.markdown("**Workflow:** Data → SQL → Cleaning → Features → Forecast → Risk → Optimisation → "
@@ -43,12 +43,8 @@ def render() -> None:
         st.markdown(f"**Local data:** {int(r['stocks'] or 0)} stocks, {int(r['rows'] or 0):,} price rows, "
                     f"latest {r['latest'] or '—'}")
         if ms["trained"]:
-            el = ms["eligibility"]
-            st.success(f"Model: {ms['model_name']} ({ms['model_version']}), trained on **{ms['data_mode']}** data. "
-                       f"Eligible — seen: {'yes' if el['seen'] else 'no'}, unseen: {'yes' if el['unseen'] else 'no'}.")
-        else:
-            st.warning("Model not trained yet. Forecasts use the documented statistical fallback until "
-                       "`scripts/train_models.py` is run on real data.")
+            st.caption(f"Research selection • {ms['model_name']}. See ML Research Lab for validation results.")
+        st.info(f"**Portfolio forecast** · {forecast_method(ms)}")
 
     st.divider()
     c1, c2 = st.columns(2)

@@ -22,6 +22,8 @@ def render() -> None:
     if r is None:
         return
     p, req = r["portfolio"], r["request"]
+    methods = r["quant"]["predictions"]["Method"].unique()
+    st.info("**Forecast method** · " + " · ".join(methods))
     rec = p["recommended"]
     feasible = [k for k, v in p["strategies"].items() if v["success"]]
     strat = st.selectbox("Strategy to inspect", feasible, index=feasible.index(rec),

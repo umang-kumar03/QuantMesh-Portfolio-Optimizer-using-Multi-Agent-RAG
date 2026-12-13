@@ -5,7 +5,7 @@ import streamlit as st
 
 from quantmesh.config import get_settings
 
-SECTIONS = ["Home", "Portfolio Builder", "Data & Features", "Market Analysis", "Model Performance",
+SECTIONS = ["Home", "Portfolio Builder", "Data & Features", "Market Analysis", "ML Research Lab",
             "Risk Analysis", "Portfolio Results", "Backtesting", "Financial RAG", "AI Agents", "About"]
 
 
@@ -37,14 +37,14 @@ def render_page(page: str) -> None:
         data_features,
         home,
         market,
-        model_performance,
+        ml_research_lab,
         rag,
         results,
         risk,
     )
     {
         "Home": home.render, "Portfolio Builder": builder.render, "Data & Features": data_features.render,
-        "Market Analysis": market.render, "Model Performance": model_performance.render, "Risk Analysis": risk.render,
+        "Market Analysis": market.render, "ML Research Lab": ml_research_lab.render, "Risk Analysis": risk.render,
         "Portfolio Results": results.render, "Backtesting": backtesting.render, "Financial RAG": rag.render,
         "AI Agents": agents.render, "About": about.render,
     }[page]()

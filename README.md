@@ -1,7 +1,13 @@
 # QuantMesh
-QuantMesh analyzes NSE portfolios with Yahoo Finance data, a Nifty 50 benchmark and a 20-session return forecast. The app uses a statistical fallback when ML candidates fail validation.
+QuantMesh analyzes NSE portfolios with Yahoo Finance data, a Nifty 50 benchmark and a 20-session return forecast. Portfolio forecasts currently use a statistical fallback that blends stock and pooled historical returns.
 
 [Application and setup](QuantMesh/README.md) · [Model evaluation](QuantMesh/docs/MODEL_CARD.md) · [Verification](QuantMesh/docs/TEST_REPORT.md) · [Portfolio report](QuantMesh/artifacts/reports/live/QuantMesh.pdf)
+
+## ML Research Lab
+
+Open the fifth sidebar section to compare the five trained ML models and two baselines, inspect feature importance, or switch between actual and predicted returns for seen and unseen companies. The chart selector only changes the research view. No ML candidate beat zero return on validation RMSE.
+
+[Research roadmap](QuantMesh/research/README.md) · [Streamlit deployment](QuantMesh/docs/DEPLOYMENT.md)
 
 ## Run locally with Python 3.12
 
@@ -13,7 +19,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Streamlit Community Cloud uses `QuantMesh/app.py` on `main`. The app downloads quotes as needed. Model artifacts and evaluation outputs are included. Raw provider data, local caches and secrets stay outside Git.
+Streamlit Community Cloud uses `QuantMesh/app.py` on `main`. The app downloads quotes as needed and works without an LLM key or retraining. Model artifacts and evaluation outputs are included. Raw provider data, local caches and secrets stay outside Git.
 
 ## Results from the December 2026 run
 

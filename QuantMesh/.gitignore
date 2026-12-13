@@ -21,3 +21,6 @@ artifacts/reports/**
 artifacts/vector_store/**
 !**/.gitkeep
 data/raw/live_snapshot.json
+
+# Keep unpublished experiments local
+research/runs/

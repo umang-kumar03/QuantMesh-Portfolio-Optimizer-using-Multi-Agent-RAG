@@ -17,7 +17,8 @@ assert s.data_mode == "live" and model_status()["trained"]
 app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=600).run()
 check("Home")
 pages = list(app.sidebar.radio[0].options)
-assert len(pages) == 11
+assert len(pages) == 11 and pages[4] == "ML Research Lab"
+assert any("shrunk historical mean" in block.value for block in app.info)
 app.sidebar.radio[0].set_value("Portfolio Builder").run()
 check("Portfolio Builder")
 assert len(app.slider) == 2
@@ -35,13 +36,14 @@ run.click().run()
 check("Analysis")
 result = app.session_state["result"]
 assert result["status"] == "completed" and result["data"]["data_sources"] == ["yahoo"]
+assert result["quant"]["predictions"]["Method"].str.startswith("Statistical fallback").all()
 p = result["portfolio"]
 print("Recommended", p["recommended"])
 bt = p["backtest"]
 print(bt["period"], bt["metrics"].to_string(index=False))
 assert (p["allocations"][p["recommended"]]["Target_Weight"] <= .300001).all()
-out = s.path("reports_dir") / "live"
-out.mkdir(parents=True, exist_ok=True)
+out = s.path("reports_dir") / "verification" / result["analysis_id"]
+out.mkdir(parents=True)
 for name, data in csv_exports(result).items():
     (out / name).write_bytes(data)
 (out / "QuantMesh.pdf").write_bytes(build_pdf_report(result))
@@ -49,4 +51,14 @@ bt["rebalances"].to_csv(out / "rebalances.csv", index=False)
 for page in pages:
     app.sidebar.radio[0].set_value(page).run()
     check(page)
+    if page == "ML Research Lab":
+        assert any("zero-return baseline" in w.value for w in app.warning)
+        choices = next(widget for widget in app.selectbox if widget.label == "Forecast to inspect").options
+        assert len(choices) == 7
+        for choice in choices:
+            menu = next(widget for widget in app.selectbox if widget.label == "Forecast to inspect")
+            menu.set_value(choice).run()
+            check(choice)
+            assert app.session_state["result"]["analysis_id"] == result["analysis_id"]
+            print("Chart passed", choice)
     print("Page passed", page)

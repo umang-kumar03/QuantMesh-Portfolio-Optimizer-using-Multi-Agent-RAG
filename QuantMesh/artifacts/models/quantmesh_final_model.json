@@ -1,0 +1,173 @@
+{
+  "model_key": "zero_return",
+  "model_name": "Zero Return Baseline",
+  "model_version": "v20261213201327",
+  "data_mode": "live",
+  "snapshot_sha256": "bdfe1e8549339035503346b7f1e3e65f171cd8fef57c76d07a0a1b2916090d5d",
+  "feature_columns": [
+    "Return_1D",
+    "Return_5D",
+    "Return_10D",
+    "Return_20D",
+    "Lag_Return_1",
+    "Lag_Return_2",
+    "Lag_Return_3",
+    "SMA_Ratio_10",
+    "SMA_Ratio_20",
+    "SMA_Ratio_50",
+    "Volatility_10D",
+    "Volatility_20D",
+    "RSI_14",
+    "MACD_Ratio",
+    "MACD_Signal_Ratio",
+    "Volume_Ratio_20",
+    "Intraday_Range",
+    "Market_Return",
+    "Relative_Return",
+    "Rolling_Beta_60"
+  ],
+  "target_column": "Target_Return_20D",
+  "prediction_horizon": 20,
+  "training_stocks": [
+    "BAJAJ-AUTO.NS",
+    "BRITANNIA.NS",
+    "COALINDIA.NS",
+    "DABUR.NS",
+    "DIVISLAB.NS",
+    "DRREDDY.NS",
+    "HCLTECH.NS",
+    "HDFCBANK.NS",
+    "HEROMOTOCO.NS",
+    "HINDUNILVR.NS",
+    "ICICIBANK.NS",
+    "INFY.NS",
+    "ITC.NS",
+    "KOTAKBANK.NS",
+    "LUPIN.NS",
+    "M&M.NS",
+    "MARUTI.NS",
+    "NTPC.NS",
+    "ONGC.NS",
+    "RELIANCE.NS",
+    "SBIN.NS",
+    "SUNPHARMA.NS",
+    "TCS.NS",
+    "TECHM.NS"
+  ],
+  "unseen_stocks": [
+    "WIPRO.NS",
+    "AXISBANK.NS",
+    "NESTLEIND.NS",
+    "EICHERMOT.NS",
+    "POWERGRID.NS",
+    "CIPLA.NS"
+  ],
+  "training_date_range": [
+    "2022-02-24",
+    "2025-10-30"
+  ],
+  "training_target_cutoff": "2025-12-01",
+  "training_timestamp": "2026-12-13T20:13:27.967886+00:00",
+  "params": {},
+  "selection_reason": "Zero Return Baseline had the lowest validation RMSE (0.05866). Constant forecasts cannot rank stocks. Live estimates use the historical fallback.",
+  "validation_metrics": {
+    "MAE": 0.04442838811962368,
+    "RMSE": 0.05865826552619229,
+    "R2": -0.007158467917190547,
+    "Directional_Accuracy": 0.0001827485380116959,
+    "N_Obs": 5472,
+    "Rank_IC": null,
+    "Rank_IC_Days": 0,
+    "Rank_IC_Skipped_Days": 228
+  },
+  "test_metrics": {
+    "seen": {
+      "model": {
+        "MAE": 0.059281138465782306,
+        "RMSE": 0.07695520922228798,
+        "R2": -1.9941143917456827e-05,
+        "Directional_Accuracy": 0.00037037037037037035,
+        "N_Obs": 5400,
+        "Rank_IC": null,
+        "Rank_IC_Days": 0,
+        "Rank_IC_Skipped_Days": 225,
+        "Inference_Time_s": 2.3932999965836643e-05
+      },
+      "baselines": {
+        "zero_return": {
+          "MAE": 0.059281138465782306,
+          "RMSE": 0.07695520922228798,
+          "R2": -1.9941143917456827e-05,
+          "Directional_Accuracy": 0.00037037037037037035,
+          "N_Obs": 5400,
+          "Rank_IC": null,
+          "Rank_IC_Days": 0,
+          "Rank_IC_Skipped_Days": 225
+        },
+        "historical_mean": {
+          "MAE": 0.061450429968782284,
+          "RMSE": 0.07843636338040924,
+          "R2": -0.03888509020713138,
+          "Directional_Accuracy": 0.4701851851851852,
+          "N_Obs": 5400,
+          "Rank_IC": null,
+          "Rank_IC_Days": 0,
+          "Rank_IC_Skipped_Days": 225
+        }
+      }
+    },
+    "unseen": {
+      "model": {
+        "MAE": 0.058948419822943736,
+        "RMSE": 0.07510878429666024,
+        "R2": -0.00022368138538220173,
+        "Directional_Accuracy": 0.0014814814814814814,
+        "N_Obs": 1350,
+        "Rank_IC": null,
+        "Rank_IC_Days": 0,
+        "Rank_IC_Skipped_Days": 225,
+        "Inference_Time_s": 0.0005257329999608373
+      },
+      "baselines": {
+        "zero_return": {
+          "MAE": 0.058948419822943736,
+          "RMSE": 0.07510878429666024,
+          "R2": -0.00022368138538220173,
+          "Directional_Accuracy": 0.0014814814814814814,
+          "N_Obs": 1350,
+          "Rank_IC": null,
+          "Rank_IC_Days": 0,
+          "Rank_IC_Skipped_Days": 225
+        },
+        "historical_mean": {
+          "MAE": 0.06056234018758272,
+          "RMSE": 0.07646759598668787,
+          "R2": -0.03674163845632039,
+          "Directional_Accuracy": 0.48592592592592593,
+          "N_Obs": 1350,
+          "Rank_IC": null,
+          "Rank_IC_Days": 0,
+          "Rank_IC_Skipped_Days": 225
+        }
+      }
+    }
+  },
+  "eligibility": {
+    "seen": false,
+    "unseen": false,
+    "seen_reason": "Selected model is a statistical baseline; deployment uses the statistical fallback.",
+    "unseen_reason": "Selected model is a statistical baseline; deployment uses the statistical fallback."
+  },
+  "status": "not_eligible_use_fallback",
+  "pooled_training_mean": 0.015518523378460316,
+  "refit_time_s": 0.001001131999998961,
+  "preprocessing": "generate_features(stock_data, market_data); rows with any NaN feature excluded; linear models standardise inside their sklearn Pipeline.",
+  "leakage_checks": [
+    "No unseen companies in development splits",
+    "Unseen test contains only holdout companies",
+    "No chronological overlap and no target-date crossing between splits",
+    "All target dates before their split boundary",
+    "All 20 features present, finite, and target not among inputs"
+  ],
+  "eligibility_known_from": "2026-12-01"
+}

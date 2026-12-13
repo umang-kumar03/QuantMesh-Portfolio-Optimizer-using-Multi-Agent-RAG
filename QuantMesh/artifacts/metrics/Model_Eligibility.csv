@@ -1,0 +1,3 @@
+Test_Set,Eligible,Reason
+seen,False,Selected model is a statistical baseline; deployment uses the statistical fallback.
+unseen,False,Selected model is a statistical baseline; deployment uses the statistical fallback.

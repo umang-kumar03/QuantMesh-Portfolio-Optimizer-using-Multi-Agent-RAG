@@ -1,0 +1,14 @@
+trading_days_per_year: 252
+lookback_days: 252            # window for covariance / correlation / VaR in the application
+min_lookback_days: 120
+ewma_lambda: 0.94
+garch:
+  enabled: true
+  p: 1
+  q: 1
+  min_observations: 250
+var_confidence_levels: [0.95, 0.99]
+covariance_shrinkage: ledoit_wolf   # ledoit_wolf | none
+# Risk estimation "automatic": per-stock vol = GARCH forecast if converged, else EWMA, else historical;
+# correlation = Ledoit-Wolf shrunk correlation; Sigma_20 = D R D (20-day horizon).
+risk_estimation: automatic

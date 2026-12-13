@@ -1,0 +1,38 @@
+# 30-company historical development universe (6 sectors x 5 companies).
+sectors:
+  IT:
+    TCS.NS: Tata Consultancy Services
+    INFY.NS: Infosys
+    WIPRO.NS: Wipro
+    HCLTECH.NS: HCL Technologies
+    TECHM.NS: Tech Mahindra
+  Banking:
+    HDFCBANK.NS: HDFC Bank
+    ICICIBANK.NS: ICICI Bank
+    SBIN.NS: State Bank of India
+    AXISBANK.NS: Axis Bank
+    KOTAKBANK.NS: Kotak Mahindra Bank
+  FMCG:
+    ITC.NS: ITC
+    HINDUNILVR.NS: Hindustan Unilever
+    NESTLEIND.NS: Nestle India
+    BRITANNIA.NS: Britannia Industries
+    DABUR.NS: Dabur India
+  Automobile:
+    MARUTI.NS: Maruti Suzuki
+    M&M.NS: Mahindra & Mahindra
+    EICHERMOT.NS: Eicher Motors
+    BAJAJ-AUTO.NS: Bajaj Auto
+    HEROMOTOCO.NS: Hero MotoCorp
+  Energy:
+    RELIANCE.NS: Reliance Industries
+    ONGC.NS: Oil and Natural Gas Corporation
+    NTPC.NS: NTPC
+    POWERGRID.NS: Power Grid Corporation
+    COALINDIA.NS: Coal India
+  Pharma:
+    SUNPHARMA.NS: Sun Pharmaceutical
+    DRREDDY.NS: Dr. Reddy's Laboratories
+    CIPLA.NS: Cipla
+    DIVISLAB.NS: Divi's Laboratories
+    LUPIN.NS: Lupin

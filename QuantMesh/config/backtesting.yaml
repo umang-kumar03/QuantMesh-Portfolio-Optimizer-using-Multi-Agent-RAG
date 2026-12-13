@@ -1,0 +1,10 @@
+initial_capital: 1000000
+rebalance_every_days: 20
+transaction_cost_bps: 10      # brokerage + statutory charges, per side, on traded notional
+slippage_bps: 5
+lookback_days: 252
+min_lookback_days: 120
+execution: next_open          # signals from close(t) execute at adjusted open(t+1)
+# Recommendation uses only backtest metrics from decision dates before this cutoff
+# (start of the final test period). Later results are reported as out-of-sample evidence.
+selection_cutoff: "2025-12-01"

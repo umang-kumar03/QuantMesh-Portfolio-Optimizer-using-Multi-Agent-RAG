@@ -1,0 +1,75 @@
+# Initial model configurations and tuning search spaces.
+random_state: 42
+
+initial_params:
+  linear_regression: {}
+  ridge:
+    alpha: 1.0
+  random_forest:
+    n_estimators: 200
+    max_depth: 8
+    min_samples_split: 20
+    min_samples_leaf: 10
+    max_features: 0.7
+  xgboost:
+    n_estimators: 300
+    max_depth: 4
+    learning_rate: 0.03
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+  lightgbm:
+    n_estimators: 300
+    learning_rate: 0.03
+    num_leaves: 15
+    max_depth: 4
+    min_child_samples: 50
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+
+tuning:
+  n_folds: 3
+  n_iter: 8               # random configurations per model (kept small for laptops/Colab)
+  scoring: neg_rmse
+  search_spaces:
+    ridge:
+      alpha: [0.01, 0.1, 1.0, 10.0, 100.0, 1000.0]
+    random_forest:
+      n_estimators: [100, 200, 300]
+      max_depth: [4, 6, 8, 10]
+      min_samples_split: [10, 20, 50]
+      min_samples_leaf: [5, 10, 25, 50]
+      max_features: [0.3, 0.5, 0.7]
+    xgboost:
+      n_estimators: [150, 300, 500]
+      max_depth: [2, 3, 4, 5]
+      learning_rate: [0.01, 0.03, 0.05]
+      subsample: [0.6, 0.8, 1.0]
+      colsample_bytree: [0.6, 0.8, 1.0]
+      reg_alpha: [0.0, 0.1, 1.0]
+      reg_lambda: [1.0, 5.0, 10.0]
+    lightgbm:
+      n_estimators: [150, 300, 500]
+      learning_rate: [0.01, 0.03, 0.05]
+      num_leaves: [7, 15, 31]
+      max_depth: [3, 4, 6]
+      min_child_samples: [20, 50, 100]
+      subsample: [0.6, 0.8, 1.0]
+      colsample_bytree: [0.6, 0.8, 1.0]
+      reg_alpha: [0.0, 0.1, 1.0]
+      reg_lambda: [0.0, 1.0, 5.0]
+
+eligibility:
+  # A model is deployment-eligible on a test set only if its RMSE is no worse than the
+  # better statistical baseline by more than this relative tolerance AND its mean Rank IC >= min_rank_ic.
+  rmse_tolerance: 0.0
+  min_rank_ic: 0.0
+
+fallback:
+  # Documented statistical fallback: shrunk historical mean of 20-day returns.
+  trailing_days: 252
+  shrinkage_to_pooled_mean: 0.5

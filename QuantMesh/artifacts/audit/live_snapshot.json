@@ -1,0 +1,193 @@
+{
+  "provider": "yahoo",
+  "start": "2021-12-01",
+  "end": "2026-12-01",
+  "files": {
+    "TCS.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "aab85bd3ba8b9508fb4fbd8c8a69920cc115d5ea6e6351f095c13db5f3583e0e"
+    },
+    "INFY.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "f0a85dd7675abee0480829d687c1be8d45c217428c053f810a17c6c7dc0fc37b"
+    },
+    "WIPRO.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "4604eb1bdf5fa141e30ea6464a6372c8d6a351d29ccb44ee58cdb6a6f3c34b0f"
+    },
+    "HCLTECH.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "904d6b7802ddcfb4c3caf9e6d04f406cefb0f7c0fd8a4f0ff114973afa1cfc04"
+    },
+    "TECHM.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "0cf9ca931c79d2afb4ee5d2c6e7388d29047f47617741b37582a9df2c666a12c"
+    },
+    "HDFCBANK.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "ec66a546a6016028f86bae384c45b3ed30fc72cf4b90dde1c11db29a353c24e5"
+    },
+    "ICICIBANK.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "649d6be1c143f5fb715ceedc860aa6740dff0818eb0b485e0ca1e5ccb396d42c"
+    },
+    "SBIN.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "409bbf571f289f4033e053516db1cfd8deca094505c6cabaedff0f35d8c091fc"
+    },
+    "AXISBANK.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "4fcefd83ea96030786dd279c851b5f8780d3606373702d0c5a7d11cb4ec4597a"
+    },
+    "KOTAKBANK.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "88cc7691415fee4efa6843f1b9b0bd84813756048612c1fbbdf4967c5a6a75a4"
+    },
+    "ITC.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "96781301ccf6e2dec0f2e40095c47f10667aecf5c547c96f41adc7f341c0bbde"
+    },
+    "HINDUNILVR.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "2bf0363eeb95840ee6971eba46965777aefcfc843583eddcb9f1cac164dba081"
+    },
+    "NESTLEIND.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "72e36d9b00b4dec279a5803c0e50507def56359513341be6b29cfdc3a2b68dbb"
+    },
+    "BRITANNIA.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "2bca20839fdc984aa1012a0829a1fcfcff95d14a9436fcba2615d43e6618aec1"
+    },
+    "DABUR.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "cb7d1ed9fe29c3af08d7ee54a39d919e47edeef49a3cb8773ca03287a7843660"
+    },
+    "MARUTI.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "e0d76481e47113de6db7f37901e8ecdbe8a3758f963c2d4709cb211d649b4ad9"
+    },
+    "M&M.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "4033dad7468d50c19e4ab3e3f8b07bbeb23b76858e9be78f5d9329a0b1fc3039"
+    },
+    "EICHERMOT.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "c9b06d0d3459aa8db7be241264036192f3be4cdb5cf4ffc0cbd0a658a75b320e"
+    },
+    "BAJAJ-AUTO.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "bbfb107db1183599e972fa5ec22c459c7239bf12c2d902c6d9722f8046845907"
+    },
+    "HEROMOTOCO.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "9592c91a14b45abe2141ed3df825a746ed0634dcb541661fda6ceefd44b08613"
+    },
+    "RELIANCE.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "525751f0255fdb8bfd8403a6c731271902d2c1536862a7fcafa7bc61d94bff77"
+    },
+    "ONGC.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "947386df95f4607b25571d5e46468802c514987fa2eefd45cbe07185107cf1ea"
+    },
+    "NTPC.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "d878d8b3f027a31f8b36da09d1c0453f03c41ccd77e8ad6a4560c0dc9cca91b6"
+    },
+    "POWERGRID.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "aae12c4dcbd6590e7693d36c560c9df4b5feb06e6da3bb07568c5cdce7b3325a"
+    },
+    "COALINDIA.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "c7e8752a5f3433328e72c4f6b710b553e74a3c453d50cfc9dac5abd8dff9cd88"
+    },
+    "SUNPHARMA.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "572dde8324f09e394b642347a49b6616f8dfc803e47cc9607d2389311bc11268"
+    },
+    "DRREDDY.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "d6c12d41acb659e9a1b3ef0d03d1f203b1314376ca56bcbab2b1159c00dd75bf"
+    },
+    "CIPLA.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "aed820689f0cabd9e28a80c690c70658bbfb0491fbc4e74ff337b24b7275d7c0"
+    },
+    "DIVISLAB.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "e2e06b7fa04bb1da892b5248d2c52024cdb5096e4b4d9ebdc1395a9bc71ccf5b"
+    },
+    "LUPIN.NS": {
+      "rows": 1235,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "2feb6d848532155cf8a7a07d3afd611639eeb8cba294fbb5ae0d91ac4cf9b4cb"
+    },
+    "^NSEI": {
+      "rows": 1234,
+      "first": "2021-12-01",
+      "last": "2026-11-30",
+      "sha256": "5cd265c1481c95bf5961e118997c6d2558d7296373ea8254081273338e885609"
+    }
+  }
+}

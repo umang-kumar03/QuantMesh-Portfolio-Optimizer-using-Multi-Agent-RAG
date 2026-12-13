@@ -1,0 +1,33 @@
+risk_free_rate_annual: 0.065   # configurable; converted to the 20-day horizon before use
+horizon_days: 20
+
+risk_tolerance:
+  # lambda(s) = lambda_max * (lambda_min / lambda_max) ** (s / 100), s in [0, 100]
+  # Units: objective is w'mu_20 - lambda * w'Sigma_20 w (both in 20-day return units).
+  # Defaults chosen from unit analysis (typical 20-day mu ~ 1%, 20-day variance ~ 0.3-0.6%):
+  # lambda=50 makes variance dominate, lambda=0.5 lets expected return dominate.
+  # Re-calibrate with notebooks/12_portfolio_optimization.ipynb on real development data.
+  lambda_min: 0.5
+  lambda_max: 50.0
+  profiles:
+    - {name: Conservative, min: 0, max: 30, priority: "Lower volatility and capital preservation."}
+    - {name: Moderate, min: 31, max: 70, priority: "Balance expected returns and portfolio risk."}
+    - {name: Aggressive, min: 71, max: 100, priority: "Higher expected returns with greater risk tolerance."}
+
+solver:
+  method: SLSQP
+  max_iter: 500
+  tolerance: 1.0e-10
+  n_random_starts: 5
+  constraint_tolerance: 1.0e-6
+
+recommendation:
+  # Deterministic scoring. t = risk_tolerance / 100.
+  base_weights:
+    expected_return: [0.10, 0.35]   # weight = a + b * t
+    volatility: [0.35, -0.25]
+    tail_risk: [0.20, -0.10]
+    sharpe: [0.15, 0.0]
+    diversification: [0.10, 0.0]
+    backtest: [0.10, 0.0]
+  fallback_return_weight_multiplier: 0.5   # ML forecasts unreliable -> trust expected returns less

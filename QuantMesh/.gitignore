@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Local data and generated artifacts (reproducible via scripts)
+data/*.db
+data/*.db-*
+data/raw/**/*.csv
+data/processed/**
+data/splits/**
+data/documents/**
+artifacts/models/**
+artifacts/metrics/**
+artifacts/reports/**
+artifacts/vector_store/**
+!**/.gitkeep
+data/raw/live_snapshot.json

@@ -1,0 +1,53 @@
+# QuantMesh global settings. Environment variables (see .env.example) override these values.
+project:
+  name: QuantMesh
+  version: "1.0.0"
+
+paths:
+  database: data/QuantMesh.db
+  demo_database: data/QuantMesh_demo.db     # synthetic offline-demo data never touches the real DB
+  raw_dir: data/raw
+  processed_dir: data/processed
+  splits_dir: data/splits
+  documents_dir: data/documents
+  models_dir: artifacts/models
+  demo_models_dir: artifacts/models/demo
+  metrics_dir: artifacts/metrics
+  reports_dir: artifacts/reports
+  vector_store_dir: artifacts/vector_store
+
+data:
+  # "live" = Yahoo Finance via yfinance. "synthetic_demo" = clearly labelled offline demo data.
+  mode: live
+  provider: yahoo
+  start_date: "2021-12-01"
+  end_date: "2026-12-01"          # exclusive
+  benchmark: "^NSEI"
+  auto_adjust: false              # keep both Close and Adj Close explicitly
+  download_retries: 3
+  retry_backoff_seconds: 2.0
+  request_timeout_seconds: 30
+  max_parallel_downloads: 4
+  warmup_calendar_days: 200       # extra history for rolling features (SMA50, beta60)
+  min_history_rows: 120           # minimum usable rows to analyse a stock
+  extreme_return_threshold: 0.20  # |daily return| above this is flagged, never auto-removed
+
+splits:
+  train_end: "2024-12-01"
+  validation_end: "2025-12-01"
+  test_end: "2026-12-01"
+  unseen_stocks: [WIPRO.NS, AXISBANK.NS, NESTLEIND.NS, EICHERMOT.NS, POWERGRID.NS, CIPLA.NS]
+
+prediction:
+  horizon: 20
+  target_column: Target_Return_20D
+
+app:
+  default_investment: 1000000
+  default_stocks: [RELIANCE.NS, TCS.NS, INFY.NS, HDFCBANK.NS, ITC.NS]
+  default_period_years: 5
+  default_risk_tolerance: 50
+  default_max_allocation: 30
+  max_stocks: 15
+  max_upload_mb: 20
+  analysis_timeout_seconds: 600

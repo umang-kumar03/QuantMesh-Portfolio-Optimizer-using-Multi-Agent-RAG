@@ -100,28 +100,29 @@ def data_step(req: AnalysisRequest, min_stocks: int = 2, inputs=None) -> dict:
             raise ValueError("Use live mode and NSE symbols only.")
         min_stocks=len(req.stocks)
     if inputs and inputs.get("files"):
-        from quantmesh.data.uploads import parse
-        valid=req.stocks
-        raw,market=parse(inputs["files"],valid)
-        req.as_of=str((raw.Date.max()+pd.Timedelta(days=1)).date())
-        start,end=date_window(req)
-        raw=raw[raw.Date>=start]
-        if raw.groupby("Stock").Date.nunique().nunique()!=1 or raw.Date.nunique()!=raw.groupby("Stock").size().max():
-            raise ValueError("Selected stocks must cover the same trading dates.")
+        from quantmesh.data.uploads import aligned_upload
+
+        valid = req.stocks
+        raw, market, excluded_dates = aligned_upload(inputs["files"], valid)
+        if excluded_dates:
+            warnings.append(f"Excluded {excluded_dates} dates outside the shared upload calendar.")
+        start = str(raw.Date.min().date())
+        end = str((raw.Date.max() + pd.Timedelta(days=1)).date())
         if market.empty:
-            report=collect_symbol(s.benchmark,start,end,is_index=True)
-            if report.status in ("failed","empty"):
+            report = collect_symbol(s.benchmark, start, end, is_index=True)
+            if report.status in ("failed", "empty"):
                 raise ValueError("Nifty 50 download failed. Include ^NSEI rows.")
-            market=db.load_index_prices(s.benchmark,start,end)
-        market=market[market.Date.isin(raw.Date)]
-        closed=~raw.Date.isin(market.Date) & raw.Volume.eq(0)
-        if closed.any():
-            warnings.append(f"Excluded {closed.sum()} zero-volume rows outside the benchmark calendar.")
-            raw=raw[~closed]
-        if len(market)!=raw.Date.nunique():
-            raise ValueError("Missing Nifty 50 observations for uploaded dates.")
-        if raw.Date.min()>pd.Timestamp(end)-pd.DateOffset(years=req.period_years)+pd.Timedelta(days=10):
-            raise ValueError("Insufficient date range. Choose a shorter historical period.")
+            market = db.load_index_prices(s.benchmark, start, end)
+            market = market[market.Date.isin(raw.Date)]
+            missing = raw[~raw.Date.isin(market.Date)]
+            if not missing.empty:
+                if missing.Volume.ne(0).any() or market.empty:
+                    raise ValueError("Missing Yahoo Nifty 50 observations. Include ^NSEI rows.")
+                warnings.append(f"Excluded {missing.Date.nunique()} zero-volume dates outside the Yahoo benchmark calendar.")
+                raw = raw[raw.Date.isin(market.Date)]
+                start = str(raw.Date.min().date())
+                end = str((raw.Date.max() + pd.Timedelta(days=1)).date())
+        req.as_of = end
     else:
         for t in req.stocks:
             res = collect_symbol(t, start, end)

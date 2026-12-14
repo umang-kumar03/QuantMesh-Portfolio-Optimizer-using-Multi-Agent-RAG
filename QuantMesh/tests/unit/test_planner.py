@@ -136,3 +136,49 @@ def test_overlay_result_and_report(panel):
     req.enable_rag = True
     result.update(request=asdict(req), rag=evidence, data_mode="uploaded")
     assert build_pdf_report(result).startswith(b"%PDF")
+
+
+def test_full_common_upload_window(panel, monkeypatch):
+    from quantmesh.data.uploads import aligned_upload, period_label
+    from quantmesh.services import steps
+
+    stocks, market = panel
+    names = list(stocks.Stock.unique())
+    dates = market.Date
+    assert period_label(pd.Timestamp("2020-01-01"), pd.Timestamp("2024-12-31")) == "5 Years"
+    pieces = []
+    for idx, name in enumerate(names):
+        data = stocks[stocks.Stock == name].sort_values("Date").iloc[idx : 400 - idx]
+        if idx == 1:
+            data = data[data.Date != dates.iloc[100]]
+        pieces.append((name + ".csv", data.to_csv(index=False).encode()))
+    expected = dates.iloc[3:-3].drop(index=dates.index[100])
+    aligned, bench, omitted = aligned_upload(pieces, names)
+    assert omitted == 7 and bench.empty
+    subset, _, _ = aligned_upload(pieces, names[:2])
+    assert set(subset.Stock) == set(names[:2]) and subset.Date.nunique() == 397
+    assert set(aligned.Date) == set(expected)
+    calls = []
+
+    def fetch(symbol, start, end, is_index):
+        from types import SimpleNamespace
+
+        calls.append((symbol, start, end, is_index))
+        return SimpleNamespace(status="cached")
+
+    monkeypatch.setattr(steps, "collect_symbol", fetch)
+    monkeypatch.setattr(steps.db, "load_index_prices", lambda *args: market.assign(Source="yahoo"))
+    for years in (1, 5):
+        result = steps.data_step(AnalysisRequest(stocks=names, period_years=years), inputs={"files": pieces})
+        assert set(result["features"].Date) == set(expected) == set(result["market"].Date)
+        assert result["start"] == str(expected.min().date())
+        assert result["latest_date"] == str(expected.max().date())
+    assert (
+        calls == [("^NSEI", str(expected.min().date()), str((expected.max() + pd.Timedelta(days=1)).date()), True)] * 2
+    )
+    with pytest.raises(ValueError, match="shared trading dates"):
+        aligned_upload(
+            pieces + [("index.csv", market.head(10).assign(Stock="^NSEI").to_csv(index=False).encode())], names
+        )
+    with pytest.raises(ValueError, match="selected stocks"):
+        aligned_upload(pieces[:-1], names)

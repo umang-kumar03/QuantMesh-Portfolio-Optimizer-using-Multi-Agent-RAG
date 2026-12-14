@@ -59,8 +59,8 @@ def parse(files, stocks):
     for col in FIELDS[2:]:
         df[col] = pd.to_numeric(df[col], errors="raise")
     bench = df.Stock == "^NSEI"
-    if set(df.loc[~bench, "Stock"]) != set(stocks):
-        raise ValueError("Upload exactly the selected stocks and optionally ^NSEI.")
+    if not set(stocks).issubset(set(df.loc[~bench, "Stock"])):
+        raise ValueError("Include all selected stocks and optionally ^NSEI.")
     if (
         not np.isfinite(df[FIELDS[2:6]]).all().all()
         or (df.Low <= 0).any()
@@ -75,4 +75,33 @@ def parse(files, stocks):
     df["Source"] = "Uploaded"
     df["Sector"] = "User supplied"
     df = df.sort_values("Date")
-    return df[~bench].copy(), df[bench].copy()
+    return df[df.Stock.isin(stocks)].copy(), df[df.Stock == "^NSEI"].copy()
+
+
+def aligned_upload(files, stocks):
+    """Intersect observed dates across selected equities and any supplied benchmark."""
+    from quantmesh.config import get_settings
+    from quantmesh.features.engineering import MIN_HISTORY_FOR_FEATURES
+
+    symbols = {normalize_symbol(t) for t in stocks}
+    if len(symbols) < 2 or any(not t.endswith(".NS") for t in symbols):
+        raise ValueError("Select at least two NSE stocks for the uploaded history.")
+    raw, market = parse(files, symbols)
+    counts = raw.groupby("Date").Stock.nunique()
+    common = counts.index[counts == len(symbols)]
+    if not market.empty:
+        common = common.intersection(market.Date)
+        market = market[market.Date.isin(common)].copy()
+    minimum = max(int(get_settings().raw["data"]["min_history_rows"]), MIN_HISTORY_FOR_FEATURES)
+    if len(common) < minimum:
+        raise ValueError(f"Only {len(common)} shared trading dates. At least {minimum} are required.")
+    return raw[raw.Date.isin(common)].copy(), market, len(counts) - len(common)
+
+
+def period_label(first, last):
+    """Calendar span inclusive of the final observation, independent of the Yahoo presets."""
+    from dateutil.relativedelta import relativedelta
+
+    span = relativedelta((last + pd.Timedelta(days=1)).date(), first.date())
+    parts = [(span.years, "Year"), (span.months, "Month"), (span.days, "Day")]
+    return " ".join(f"{n} {unit}{'s' if n != 1 else ''}" for n, unit in parts if n)

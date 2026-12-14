@@ -90,9 +90,11 @@ def build_pdf_report(result: dict) -> bytes:
     story.append(Spacer(1, 6))
 
     story.append(Paragraph("1. Investment configuration", h2))
+    history = (f"{d['start']} to {d['latest_date']} (auto-detected)"
+               if result["data_mode"] == "uploaded" else f"{req['period_years']} years")
     cfg = pd.DataFrame([
         ["Investment amount", _fmt(req["investment_amount"], "inr")], ["Selected stocks", Paragraph(", ".join(req["stocks"]).replace("&","&amp;"),small)],
-        ["Historical period", f"{req['period_years']} years"], ["Risk tolerance", f"{req['risk_tolerance']}%"],
+        ["Historical period", history], ["Risk tolerance", f"{req['risk_tolerance']}%"],
         ["Risk profile", p.get("profile", {}).get("name", "-")],
         ["Risk aversion (lambda)", _fmt(p.get("profile", {}).get("risk_aversion"))],
         ["Max allocation per stock", f"{req['max_allocation']}%"], ["Forecast horizon", "20 trading days"],

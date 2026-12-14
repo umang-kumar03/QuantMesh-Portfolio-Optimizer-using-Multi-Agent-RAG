@@ -12,6 +12,7 @@ import streamlit as st
 
 from frontend.formatting import inr, short
 from quantmesh.config import get_settings
+from quantmesh.data.uploads import aligned_upload, period_label
 from quantmesh.optimization.risk_profile import risk_profile
 from quantmesh.services.steps import AnalysisRequest, validate_request
 from quantmesh.utils.symbols import normalize_symbol
@@ -70,6 +71,51 @@ def upload_files(group, title, extensions):
     return files
 
 
+def historical_period(column, stocks, files):
+    title = "Historical Data Period"
+    state = st.session_state
+    if not files:
+        state.pop("upload_span", None)
+        options = [1, 2, 3, 5]
+        years = column.selectbox(
+            title,
+            options,
+            index=options.index(state.get("yahoo_years", 5)),
+            key="manual_period",
+            format_func=lambda y: f"{y} Year" + ("s" if y > 1 else ""),
+        )
+        state.yahoo_years = years
+        return years
+
+    # Keep only date metadata between reruns. File IDs change even for same-name replacements.
+    identity = (tuple(stocks), tuple(f.file_id for f in files))
+    if state.get("upload_span", {}).get("id") != identity:
+        try:
+            raw, market, omitted = aligned_upload([(f.name, f.getvalue()) for f in files], stocks)
+            first, last = raw.Date.min(), raw.Date.max()
+            source = (
+                "Nifty 50 from upload"
+                if not market.empty
+                else "Nifty 50 fetched separately from Yahoo Finance on calculation"
+            )
+            caption = f"{first:%d %b %Y} – {last:%d %b %Y} · {raw.Date.nunique()} shared dates · {source}"
+            if omitted:
+                caption += f" · {omitted} unshared dates excluded"
+            state.upload_span = {"id": identity, "label": period_label(first, last), "caption": caption}
+        except ValueError as exc:
+            state.upload_span = {"id": identity, "error": str(exc)}
+        except Exception:  # noqa: BLE001 - malformed Excel archives can raise library-specific errors
+            state.upload_span = {"id": identity, "error": "Cannot read market files. Check CSV or XLSX format."}
+    span = state.upload_span
+    if "error" in span:
+        column.selectbox(title, ["Check uploaded data"], disabled=True)
+        column.error(span["error"])
+        return None
+    column.selectbox(title, [span["label"] + " (Auto-detected)"], disabled=True)
+    column.caption(span["caption"])
+    return state.get("yahoo_years", 5)  # Only the automatic data branch uses this preset.
+
+
 def builder():
     with st.container(key="builder", border=True, gap="small"):
         st.html('<div class="buildtitle"><span>☷</span> Portfolio Builder</div>')
@@ -84,9 +130,7 @@ def builder():
             accept_new_options=True,
             placeholder="Search or enter an NSE ticker",
         )
-        years = c.selectbox(
-            "Historical Data Period", [1, 2, 3, 5], index=3, format_func=lambda y: f"{y} Year" + ("s" if y > 1 else "")
-        )
+        period_column = c
         a, b, c = st.columns([1, 1.13, 1], gap="large")
         risk = a.slider(
             "Risk Tolerance",
@@ -120,10 +164,11 @@ def builder():
                 "Leave empty for automatic prices. Upload real historical data only. Include Stock, Date (YYYY-MM-DD), Open, High, Low, Close, Adj Close and Volume. Optional ^NSEI rows supply benchmark OHLC. Otherwise Yahoo supplies Nifty 50."
             )
             files = upload_files("market_upload", "Market files", ["csv", "xlsx"])
+        years = historical_period(period_column, stocks, files)
         if files:
             st.caption("Using uploaded equity data. Authenticity is user-supplied.")
         click = st.columns([1, 1.25, 1])[1].button(
-            "Calculate Portfolio", type="primary", icon=":material/calculate:", width="stretch"
+            "Calculate Portfolio", disabled=years is None, type="primary", icon=":material/calculate:", width="stretch"
         )
     signature = (
         st.session_state.amount,
@@ -183,8 +228,13 @@ def allocation(r):
     vol = np.sqrt(w @ sigma @ w * 252 / 20)
     budget = req["investment_amount"]
     cash = max(0, p["remaining_cash"][name])
+    history = (
+        period_label(r["data"]["cleaned"].Date.min(), r["data"]["cleaned"].Date.max())
+        if r["data_mode"] == "uploaded"
+        else f"{req['period_years']}Y"
+    )
     st.html(
-        f"""<div class="success"><strong>✓ &nbsp; Portfolio Recommendation</strong><span>{len(w)} stocks · {req["period_years"]}Y history · {p["profile"]["name"]} ({req["risk_tolerance"]}%)</span></div>"""
+        f"""<div class="success"><strong>✓ &nbsp; Portfolio Recommendation</strong><span>{len(w)} stocks · {history} history · {p["profile"]["name"]} ({req["risk_tolerance"]}%)</span></div>"""
     )
     rows = legend = arcs = ""
     acc = 0
@@ -212,7 +262,8 @@ def allocation(r):
     )
     mode = "Market + financial reports" if name.startswith("Fundamental") else "Market only"
     market = r["data"]["market"].sort_values("Date")
-    market = market[market.Date >= pd.Timestamp(r["data"]["end"]) - pd.DateOffset(years=req["period_years"])]
+    if r["data_mode"] != "uploaded":
+        market = market[market.Date >= pd.Timestamp(r["data"]["end"]) - pd.DateOffset(years=req["period_years"])]
     realized = market.Close.iloc[-1] / market.Close.iloc[0] - 1
     st.html(f"""<div class="summary"><strong>Market Analysis Summary</strong><div><b>{escape(name)}</b> · {mode}<br>
     Estimated 20-day return {ret:.2%} · Annualized volatility {vol:.1%} · Largest stock weight {w.max():.2%}<br>

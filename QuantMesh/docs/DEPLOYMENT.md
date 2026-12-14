@@ -15,13 +15,13 @@
 | Secrets | Leave empty for the standard app |
 
 4. Save the advanced settings and select **Deploy**. Wait for startup to finish. Use the deployment logs to diagnose package or network failures.
-5. Copy the assigned public URL and open it in a signed-out window. Confirm all 11 sections, the statistical forecast on Home and the seven choices in ML Research Lab. Run the default portfolio, check Backtesting and download the PDF. Only a successful public visit confirms deployment.
+5. Copy the assigned public URL and open it in a signed-out window. Check the [existing app](https://quantmesh-portfolio-optimizer-using-multi-agent-rag-ae9uzosbru.streamlit.app/) for one Portfolio Builder with both sliders, optional PDFs and the market upload expander. Confirm no sidebar or chat. Run the default portfolio, check Backtesting and download the PDF. Only a successful public visit confirms deployment.
 
 ## Runtime and privacy
 
-- From the repository root the equivalent local command is `streamlit run QuantMesh/app.py`. The root `.streamlit/config.toml` sets the navy and white theme. Dependencies are pinned in `QuantMesh/requirements.txt`. App paths resolve relative to the project source. FastAPI, training, optional semantic embeddings and an LLM key are unnecessary.
+- From the repository root the equivalent local command is `streamlit run QuantMesh/app.py`. The root `.streamlit/config.toml` sets the light theme with green controls. Dependencies are pinned in `QuantMesh/requirements.txt`. App paths resolve relative to the project source. FastAPI, training, optional semantic embeddings and an LLM key are unnecessary.
 - Keep `QUANTMESH_ENABLE_TRAINING_API` unset. No Streamlit training control is provided. Only load trusted repository models. Keep private PDFs, API tokens, secrets files, SQLite databases and local caches out of Git. Use public documents only in the hosted demo. Session isolation does not make hosted storage a private vault.
-- SQLite is created on first use. Local storage can disappear on restart. The lab reads published summaries and versioned predictions without needing raw quotes. The portfolio downloads fresh market data on demand. If Yahoo Finance rate-limits the host, report the failure and retry later. Never substitute generated prices.
+- SQLite is created on first use. Local storage can disappear on restart. The research archive remains in Git. Uploaded statements and prices stay out of the shared cache. The portfolio downloads fresh market data on demand. If Yahoo Finance rate-limits the host, report the failure and retry later. Never substitute generated prices.
 - For memory checks and startup evidence see the [test report](TEST_REPORT.md). Production limits depend on shared resources, concurrent sessions and uploads. Leave heavy optional embedding packages out of the default deployment.
 
 ## FastAPI (Render, Railway, Fly.io, a VM…)

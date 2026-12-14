@@ -1,3 +1,13 @@
+# QuantMesh single-page verification · 14 December 2026
+
+Python 3.12.14, live mode, no LLM credentials. All 85 tests passed in 137.72 seconds with `python -m pytest -o addopts='' -v tests`. All 29 published audit hashes matched. The ten new planner checks cover real Yahoo CSV/XLSX integration, rejected data, PDF evidence, scaling, fiscal headers, partial coverage, incompatible scopes, deterministic scoring, target adjustment, unchanged historical metrics and PDF export. Constructed financial rows and scores are confined to isolated software tests. The training smoke test uses temporary storage. Published models and closed holdouts were preserved.
+
+Streamlit AppTest exercised seven slider pairs including the 30/31 and 70/71 boundaries and infeasible caps. Chromium at 1536 and 390 px exercised the local root entry point with live Yahoo prices through 11 December. The default ₹10,00,000 example selected Risk Parity. Whole-share weights produced a 0.22% estimated 20-session return, 15.7% annualized volatility and ₹687.50 residual cash. CSV invested amounts including cash summed to ₹10,00,000 and weights to 1. The downloaded PDF opened with four pages. The local Streamlit process used about 347 MiB RSS after this single calculation, a point measurement without concurrent uploads. [Desktop](screenshots/desktop.png) · [Mobile](screenshots/mobile.png)
+
+A separate extraction check on [Infosys FY2025](https://www.infosys.com/investors/reports-filings/annual-report/annual/documents/infosys-ar-25.pdf) found consolidated revenue ₹162,990 crore and profit ₹26,750 crore on PDF page 276 and operating cash flow ₹35,694 crore on page 283. This check used historical prices through June 2025 for period alignment. It did not supply trading signals to the backtest. No live investment performance is claimed for the experimental overlay. See [methods and limitations](PLANNER.md).
+
+## Archived multi-page verification follows
+
 # QuantMesh verification on 13 December 2026 UTC
 
 Python 3.12 on Linux. Yahoo Finance requests succeeded after the environment switched to unrestricted networking. All investment results below use Yahoo Finance prices.

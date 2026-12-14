@@ -100,4 +100,5 @@ def test_streamlit_app_starts():
     from quantmesh.config import PROJECT_ROOT
     at = AppTest.from_file(str(PROJECT_ROOT / "app.py"), default_timeout=120).run()
     assert not at.exception
-    assert len(at.sidebar.radio[0].options) == 11
+    assert not at.sidebar.radio and len(at.slider) == 2
+    assert at.button[0].label == "Calculate Portfolio"

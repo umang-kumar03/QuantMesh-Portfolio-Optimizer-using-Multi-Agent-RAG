@@ -4,7 +4,7 @@ QuantMesh helps an investor decide **how much to invest in each selected NSE sto
 and integrates it with SQL, engineers 20 financial features, estimates 20-trading-day returns with a
 shrunk historical mean, measures risk, optimises five portfolio strategies under
 the investor's risk tolerance and allocation cap, backtests them, recommends one, and converts it into rupees and whole
-shares. Optional **FinSight** answers questions about annual reports with page citations. A **LangGraph** workflow
+shares. Optional **FinSight** retrieves cited financial evidence for a constrained allocation adjustment. See the [planner guide](docs/PLANNER.md). A **LangGraph** workflow
 coordinates five agents; **Streamlit** and **FastAPI** share one Python service layer.
 
 > Educational decision-support project. Not investment advice, not a trading system, no guaranteed returns.
@@ -23,7 +23,7 @@ which strategy, given my risk tolerance? How would that have worked historically
 
 ## Architecture
 ```
-Streamlit (app.py, 11 sections) ─┐                 ┌─ FastAPI (backend/, 20 endpoints)
+Streamlit (app.py, one page) ─┐                 ┌─ FastAPI (backend/, 20 endpoints)
                                  ▼                 ▼
                  quantmesh.services  →  LangGraph workflow
          Supervisor → Data Intelligence → Quantitative Analysis → [Financial RAG] → Portfolio Strategy
@@ -58,11 +58,11 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-On Windows, activate with `.venv\Scripts\activate`. The app initializes SQLite and collects Yahoo Finance prices on demand. The Streamlit app calls the service layer directly. FastAPI is optional. FinSight supports extractive answers without an API key. Use only public reports on a public instance.
+On Windows, activate with `.venv\Scripts\activate`. The app initializes SQLite and collects Yahoo Finance prices on demand. The Streamlit app calls the service layer directly. FastAPI is optional. The evidence extractor needs no API key. Use only public reports on a public instance.
 
 ## ML Research Lab
 
-The fifth navigation section compares training, validation, tuning, feature importance, seen and unseen results. Select a model or baseline to change both scatter plots and the residual histogram. The selection never changes the portfolio. The live fallback blends each stock's trailing estimate with a pooled historical mean. A zero forecast is the winning comparison baseline, a different calculation.
+The [model card](docs/MODEL_CARD.md), metrics under artifacts/metrics, [predictions](research/predictions-v20261213201327.csv.gz) and archived frontend retain the benchmarking research. The live fallback blends each stock's trailing estimate with a pooled historical mean. A zero forecast is the winning comparison baseline, a different calculation.
 
 See the [roadmap and future promotion rules](research/README.md) and the [deployment guide](docs/DEPLOYMENT.md). The archived holdout is closed. No further experiments are needed to deploy.
 
@@ -99,8 +99,8 @@ To reproduce the historical experiment, use a disposable copy with the same data
 * **RAG** — `docs/RAG_METHODOLOGY.md`: PyMuPDF, page-scoped chunks, FAISS, cited answers, injection flagging.
 * **Agentic AI** — `docs/AGENT_ARCHITECTURE.md`: LangGraph state graph with a rule-based supervisor. No LLM computes
   numbers; the workflow runs without an API key.
-* **Streamlit app** — Home, Portfolio Builder, Data & Features, Market Analysis, ML Research Lab, Risk Analysis,
-  Portfolio Results, Backtesting, Financial RAG, AI Agents, About. PDF + CSV downloads.
+* **Streamlit app** — one Portfolio Builder with inline results, collapsed details and PDF + CSV downloads. The legacy QA and research interfaces are outside public navigation.
+
 * **FastAPI** — `docs/API_REFERENCE.md`.
 
 ## Notebooks

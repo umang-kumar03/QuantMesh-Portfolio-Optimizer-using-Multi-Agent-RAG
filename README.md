@@ -3,9 +3,11 @@ QuantMesh analyzes NSE portfolios with Yahoo Finance data, a Nifty 50 benchmark 
 
 [Application and setup](QuantMesh/README.md) · [Model evaluation](QuantMesh/docs/MODEL_CARD.md) · [Verification](QuantMesh/docs/TEST_REPORT.md) · [Portfolio report](QuantMesh/artifacts/reports/live/QuantMesh.pdf)
 
-## ML Research Lab
+![Calculated portfolio](QuantMesh/docs/screenshots/desktop.png)
 
-Open the fifth sidebar section to compare the five trained ML models and two baselines, inspect feature importance, or switch between actual and predicted returns for seen and unseen companies. The chart selector only changes the research view. No ML candidate beat zero return on validation RMSE.
+## Planner and ML Research Lab archive
+
+The [single-page planner](https://quantmesh-portfolio-optimizer-using-multi-agent-rag-ae9uzosbru.streamlit.app/) uses real Yahoo prices or uploaded CSV/XLSX files. Optional company PDFs can affect current allocation under the [documented health and risk rules](QuantMesh/docs/PLANNER.md). The research archive preserves training, validation, tuning, importance, seen and unseen results and [actual versus predicted returns](QuantMesh/research/predictions-v20261213201327.csv.gz). No ML candidate beat zero return on validation RMSE.
 
 [Research roadmap](QuantMesh/research/README.md) · [Streamlit deployment](QuantMesh/docs/DEPLOYMENT.md)
 

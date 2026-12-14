@@ -38,7 +38,7 @@ and the five fitted estimators are under `artifacts/models/candidates/`.
 
 ## ML Research Lab and portfolio use
 
-The lab displays frozen results for run `v20261213201327`. It compares five trained models and both baselines. The versioned chart series reproduce each archived test RMSE. Scatter plots sample up to 3,000 points per cohort for display. All observations enter the metrics. No tuning occurs in the UI.
+The archived lab and repository preserve frozen results for run `v20261213201327`. It compares five trained models and both baselines. The versioned chart series reproduce each archived test RMSE. Scatter plots sample up to 3,000 points per cohort for display. All observations enter the metrics. No tuning occurs in the UI. The public planner uses one page. Report penalties affect portfolio targets only. They do not modify predictions or the archived results.
 
 The current live forecast uses 50% of each stock’s trailing 252-session mean daily return compounded over 20 sessions and 50% of the pooled 20-session training mean. The historical-mean benchmark uses the pooled value alone. The zero-return benchmark always predicts zero. The walk-forward fallback computes its pool from trailing data available on the decision date.
 

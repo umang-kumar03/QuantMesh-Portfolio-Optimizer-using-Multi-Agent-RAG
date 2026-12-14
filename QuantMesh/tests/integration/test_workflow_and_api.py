@@ -60,7 +60,7 @@ def test_api_health_and_validation(client):
     assert client.get("/health").json()["status"] == "ok"
     assert len(client.get("/stocks").json()["universe"]) == 30
     assert client.post("/analysis/run", json={"risk_tolerance": 150}).status_code == 422
-    assert client.post("/analysis/run", json={"period_years": 2}).status_code == 422
+    assert client.post("/analysis/run", json={"period_years": 4}).status_code == 422
     assert client.post("/stocks/validate", json={"symbol": "^NSEI"}).json()["valid"] is False
     assert client.get("/analysis/not-an-id").status_code == 400
     assert client.post("/models/train").status_code == 403

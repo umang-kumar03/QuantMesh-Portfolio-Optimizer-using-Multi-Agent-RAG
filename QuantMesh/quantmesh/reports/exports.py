@@ -85,13 +85,13 @@ def build_pdf_report(result: dict) -> bytes:
     story = [Paragraph("QuantMesh Portfolio Analysis Report", h1),
              Paragraph(f"Analysis ID {result['analysis_id']} &middot; generated {datetime.now():%Y-%m-%d %H:%M} &middot; "
                        f"data mode: <b>{result['data_mode']}</b>", small)]
-    if result["data_mode"] != "live":
+    if result["data_mode"] not in ("live","uploaded"):
         story.append(Paragraph("<b>SYNTHETIC DEMO DATA — figures below are not real market results.</b>", body))
     story.append(Spacer(1, 6))
 
     story.append(Paragraph("1. Investment configuration", h2))
     cfg = pd.DataFrame([
-        ["Investment amount", _fmt(req["investment_amount"], "inr")], ["Selected stocks", ", ".join(req["stocks"])],
+        ["Investment amount", _fmt(req["investment_amount"], "inr")], ["Selected stocks", Paragraph(", ".join(req["stocks"]).replace("&","&amp;"),small)],
         ["Historical period", f"{req['period_years']} years"], ["Risk tolerance", f"{req['risk_tolerance']}%"],
         ["Risk profile", p.get("profile", {}).get("name", "-")],
         ["Risk aversion (lambda)", _fmt(p.get("profile", {}).get("risk_aversion"))],
@@ -177,6 +177,21 @@ def build_pdf_report(result: dict) -> bytes:
                                    f"{bt['assumptions']['transaction_cost_bps']} bps + slippage {bt['assumptions']['slippage_bps']} bps; "
                                    "execution at next session open. Survivorship bias applies.", small))
     rag = result.get("rag")
+    from xml.sax.saxutils import escape
+    if d:
+        story.append(Paragraph("Market data: "+escape(", ".join(d["data_sources"]))+" / Nifty 50: "+escape(str(d["market"].Source.iloc[0])),body))
+    if rag and req["enable_rag"]:
+        story.append(PageBreak())
+        story.append(Paragraph("Financial evidence and target comparison",h2))
+        story.append(Paragraph("Heuristic only. Current decision, no historical fundamental test. "+escape(rag.get("decision",rag.get("error",""))),body))
+        if rag.get("comparison"):
+            story.append(_table(pd.DataFrame(rag["comparison"]).round(3)))
+        for ticker,fields in rag.get("scores",{}).items():
+            story.append(Paragraph(escape(ticker+" / "+" | ".join(f"{k} = {v}" for k,v in fields.items())),body))
+        for note in rag.get("warnings",[])+rag.get("risks",[]):
+            story.append(Paragraph(escape(note),small))
+        for r in rag.get("evidence",[]):
+            story.append(Paragraph(escape(f"{r['Stock']} {r['Document']} p.{r['Page']} {r['Date']} {r['Scope']} {r['Field']} = {r['Value']} / {r['Evidence']}"),small))
     if rag and rag.get("insights"):
         story.append(Paragraph("12. Financial document insights (FinSight)", h2))
         for row in rag["insights"]:

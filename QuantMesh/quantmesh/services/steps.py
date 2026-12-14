@@ -52,8 +52,8 @@ def validate_request(req: AnalysisRequest) -> tuple[AnalysisRequest, list[str]]:
         errors.append("Investment amount must be at least ₹1,000.")
     if req.investment_amount > 1e10:
         errors.append("Investment amount is unrealistically large (limit ₹1,000 crore).")
-    if req.period_years not in (1, 3, 5):
-        errors.append("Historical period must be 1, 3 or 5 years.")
+    if req.period_years not in (1, 2, 3, 5):
+        errors.append("Historical period must be 1, 2, 3 or 5 years.")
     if not (0 <= int(req.risk_tolerance) <= 100):
         errors.append("Risk tolerance must be between 0 and 100.")
     if not (10 <= float(req.max_allocation) <= 100):
@@ -90,31 +90,64 @@ def date_window(req: AnalysisRequest) -> tuple[str, str]:
 # ------------------------------------------------------------------------------------------------
 # Data Intelligence
 # ------------------------------------------------------------------------------------------------
-def data_step(req: AnalysisRequest, min_stocks: int = 2) -> dict:
+def data_step(req: AnalysisRequest, min_stocks: int = 2, inputs=None) -> dict:
     s = get_settings()
     db.initialize_database()
     start, end = date_window(req)
     warnings, downloads, valid = [], [], []
-    for t in req.stocks:
-        res = collect_symbol(t, start, end)
-        downloads.append(res.__dict__)
-        if res.status in ("failed", "empty"):
-            warnings.append(f"{t}: data unavailable — {res.message}")
-        else:
-            valid.append(t)
-    bench = collect_symbol(s.benchmark, start, end, is_index=True)
-    downloads.append(bench.__dict__)
-    if bench.status in ("failed", "empty"):
-        hint = ("" if s.is_demo else " Check the internet connection / Yahoo Finance availability, or use the clearly "
-                "labelled offline demo mode for a demonstration.")
-        raise RuntimeError(f"Benchmark {s.benchmark} unavailable: {bench.message}.{hint}")
-    if len(valid) < min_stocks:
-        raise RuntimeError(f"Fewer than {min_stocks} selected stock(s) have market data. " + " ".join(warnings))
+    if inputs is not None:
+        if s.is_demo or any(not x.endswith(".NS") for x in req.stocks):
+            raise ValueError("Use live mode and NSE symbols only.")
+        min_stocks=len(req.stocks)
+    if inputs and inputs.get("files"):
+        from quantmesh.data.uploads import parse
+        valid=req.stocks
+        raw,market=parse(inputs["files"],valid)
+        req.as_of=str((raw.Date.max()+pd.Timedelta(days=1)).date())
+        start,end=date_window(req)
+        raw=raw[raw.Date>=start]
+        if raw.groupby("Stock").Date.nunique().nunique()!=1 or raw.Date.nunique()!=raw.groupby("Stock").size().max():
+            raise ValueError("Selected stocks must cover the same trading dates.")
+        if market.empty:
+            report=collect_symbol(s.benchmark,start,end,is_index=True)
+            if report.status in ("failed","empty"):
+                raise ValueError("Nifty 50 download failed. Include ^NSEI rows.")
+            market=db.load_index_prices(s.benchmark,start,end)
+        market=market[market.Date.isin(raw.Date)]
+        closed=~raw.Date.isin(market.Date) & raw.Volume.eq(0)
+        if closed.any():
+            warnings.append(f"Excluded {closed.sum()} zero-volume rows outside the benchmark calendar.")
+            raw=raw[~closed]
+        if len(market)!=raw.Date.nunique():
+            raise ValueError("Missing Nifty 50 observations for uploaded dates.")
+        if raw.Date.min()>pd.Timestamp(end)-pd.DateOffset(years=req.period_years)+pd.Timedelta(days=10):
+            raise ValueError("Insufficient date range. Choose a shorter historical period.")
+    else:
+        for t in req.stocks:
+            res = collect_symbol(t, start, end)
+            downloads.append(res.__dict__)
+            if res.status in ("failed", "empty"):
+                warnings.append(f"{t}: data unavailable — {res.message}")
+            else:
+                valid.append(t)
+        bench = collect_symbol(s.benchmark, start, end, is_index=True)
+        downloads.append(bench.__dict__)
+        if bench.status in ("failed", "empty"):
+            hint = ("" if s.is_demo else " Check the internet connection / Yahoo Finance availability, or use the clearly "
+                    "labelled offline demo mode for a demonstration.")
+            raise RuntimeError(f"Benchmark {s.benchmark} unavailable: {bench.message}." + (hint if inputs is None else " Include ^NSEI with uploaded prices."))
+        if len(valid) < min_stocks:
+            raise RuntimeError(f"Fewer than {min_stocks} selected stock(s) have market data. " + " ".join(warnings))
 
-    raw = db.load_stock_prices(valid, start, end)
-    market = db.load_index_prices(s.benchmark, start, end)
-    if not s.is_demo and any(frame.empty or not frame["Source"].eq("yahoo").all() for frame in (raw, market)):
-        raise RuntimeError("Live analysis requires Yahoo data for both equities and the benchmark.")
+        raw = db.load_stock_prices(valid, start, end)
+        market = db.load_index_prices(s.benchmark, start, end)
+        if not s.is_demo and any(frame.empty or not frame["Source"].eq("yahoo").all() for frame in (raw, market)):
+            raise RuntimeError("Live analysis requires Yahoo data for both equities and the benchmark.")
+        for download in downloads:
+            if download["message"] and "earlier than requested" in download["message"]:
+                warnings.append(download["message"])
+    if inputs is not None and raw.groupby("Stock").Date.max().nunique()!=1:
+        raise ValueError("Latest trading dates differ across stocks.")
     integrated, match = integrate_frames(raw.drop(columns=["Source"]), market)
     cleaned, quality = clean_stock_data(integrated, float(s.raw["data"]["extreme_return_threshold"]))
     min_rows = int(s.raw["data"]["min_history_rows"])
@@ -154,7 +187,10 @@ def data_step(req: AnalysisRequest, min_stocks: int = 2) -> dict:
 def quant_step(data: dict) -> dict:
     s = get_settings()
     artifact = load_artifact(str(s.model_artifact_path))
-    preds = estimate_expected_returns(data["features"], artifact)
+    if artifact and any(pd.Timestamp(artifact[k])>pd.Timestamp(data["latest_date"])
+                        for k in ("training_target_cutoff","eligibility_known_from") if artifact.get(k)):
+        artifact=None
+    preds = estimate_expected_returns(data["features"], artifact, use_artifact=False)
     prices = data["cleaned"].pivot(index="Date", columns="Stock", values="Adj_Close").sort_index()
     mk = data["market"].set_index("Date")["Close"]
     risk_table, garch = stock_risk_table(prices, mk, s.risk, s.horizon)
@@ -174,7 +210,7 @@ def quant_step(data: dict) -> dict:
 # ------------------------------------------------------------------------------------------------
 # Portfolio Strategy
 # ------------------------------------------------------------------------------------------------
-def portfolio_step(req: AnalysisRequest, data: dict, quant: dict) -> dict:
+def portfolio_step(req: AnalysisRequest, data: dict, quant: dict, evidence=None) -> dict:
     s = get_settings()
     profile = risk_profile(int(req.risk_tolerance))
     rf_h = horizon_risk_free(float(s.optimization["risk_free_rate_annual"]), s.horizon)
@@ -224,7 +260,12 @@ def portfolio_step(req: AnalysisRequest, data: dict, quant: dict) -> dict:
                                                float(req.max_allocation))
             tbl["Price_Date"] = tbl["Stock"].map(ref_dates).dt.date
             allocations[strat], cash_left[strat] = tbl, cash
-    return {"profile": profile.__dict__, "risk_free_20d": rf_h, "strategies": results, "comparison": rec["scores"],
+    result = {"profile": profile.__dict__, "risk_free_20d": rf_h, "strategies": results, "comparison": rec["scores"],
             "recommended": chosen, "explanation": rec["explanation"], "score_weights": rec.get("weights_used"),
             "allocations": allocations, "remaining_cash": cash_left, "backtest": backtest,
             "warnings": [bt_warning] if bt_warning else []}
+
+    if evidence and "scores" in evidence:
+        from quantmesh.optimization.fundamental import adjust
+        adjust(result,evidence,req,mu,sigma,ref_prices,ref_dates,quant["hist_returns"])
+    return result

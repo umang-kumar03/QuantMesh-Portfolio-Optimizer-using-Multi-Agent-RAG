@@ -15,11 +15,7 @@ def check(page):
 s = get_settings()
 assert s.data_mode == "live" and model_status()["trained"]
 app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=600).run()
-check("Home")
-pages = list(app.sidebar.radio[0].options)
-assert len(pages) == 11 and pages[4] == "ML Research Lab"
-assert any("shrunk historical mean" in block.value for block in app.info)
-app.sidebar.radio[0].set_value("Portfolio Builder").run()
+assert not app.sidebar.radio
 check("Portfolio Builder")
 assert len(app.slider) == 2
 for risk, profile, cap in [(0, "Conservative", 10), (30, "Conservative", 15), (31, "Moderate", 20),
@@ -28,14 +24,16 @@ for risk, profile, cap in [(0, "Conservative", 10), (30, "Conservative", 15), (3
     app.slider[0].set_value(risk)
     app.slider[1].set_value(cap).run()
     check("Sliders")
-    assert profile in [m.value for m in app.metric]
-    run = next(b for b in app.button if b.label == "Run Portfolio Analysis")
-    assert run.disabled == (cap < 20)
+    assert any(profile in h.proto.body for h in app.get("html"))
+    run = app.button[0]
+    if cap < 20:
+        run.click().run()
+        assert app.error and "impossible" in app.error[0].value
     print("Controls passed", risk, profile, cap)
 run.click().run()
 check("Analysis")
-result = app.session_state["result"]
-assert result["status"] == "completed" and result["data"]["data_sources"] == ["yahoo"]
+result = app.session_state["analysis"]
+assert not result.get("fatal_error") and result["data"]["data_sources"] == ["yahoo"]
 assert result["quant"]["predictions"]["Method"].str.startswith("Statistical fallback").all()
 p = result["portfolio"]
 print("Recommended", p["recommended"])
@@ -48,17 +46,3 @@ for name, data in csv_exports(result).items():
     (out / name).write_bytes(data)
 (out / "QuantMesh.pdf").write_bytes(build_pdf_report(result))
 bt["rebalances"].to_csv(out / "rebalances.csv", index=False)
-for page in pages:
-    app.sidebar.radio[0].set_value(page).run()
-    check(page)
-    if page == "ML Research Lab":
-        assert any("zero-return baseline" in w.value for w in app.warning)
-        choices = next(widget for widget in app.selectbox if widget.label == "Forecast to inspect").options
-        assert len(choices) == 7
-        for choice in choices:
-            menu = next(widget for widget in app.selectbox if widget.label == "Forecast to inspect")
-            menu.set_value(choice).run()
-            check(choice)
-            assert app.session_state["result"]["analysis_id"] == result["analysis_id"]
-            print("Chart passed", choice)
-    print("Page passed", page)

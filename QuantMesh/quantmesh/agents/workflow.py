@@ -34,6 +34,7 @@ AGENT_KIND = {
 
 
 class WorkflowState(TypedDict, total=False):
+    inputs: dict
     request: Any
     analysis_id: str
     validated: bool
@@ -110,6 +111,9 @@ def _rag(state: WorkflowState) -> dict:
     from quantmesh.rag.finsight import FinSight
 
     req = state["request"]
+    if state.get("inputs") is not None:
+        from quantmesh.rag.statements import analyse
+        return analyse(state["inputs"]["reports"],state["data"]["cleaned"])
     fs = FinSight(req.session_id)
     docs = fs.documents()
     if not docs:
@@ -121,7 +125,7 @@ def _rag(state: WorkflowState) -> dict:
 
 
 data_agent = _guard("Data Intelligence Agent", "data", "Collect, store, integrate, clean and engineer features",
-                    lambda st: steps.data_step(st["request"]),
+                    lambda st: steps.data_step(st["request"],inputs=st.get("inputs")),
                     lambda st: ", ".join(st["request"].stocks),
                     lambda r: f"{len(r['stocks'])} stocks ready, {len(r['cleaned'])} cleaned rows, latest {r['latest_date']}")
 quant_agent = _guard("Quantitative Analysis Agent", "quant", "Expected returns (model or fallback) and risk analysis",
@@ -134,7 +138,7 @@ rag_agent = _guard("Financial RAG Agent", "rag", "Retrieve cited insights from u
                    _rag, lambda st: f"session {st['request'].session_id}",
                    lambda r: f"{len(r.get('documents', []))} documents, {len(r.get('answers', []))} answers")
 portfolio_agent = _guard("Portfolio Strategy Agent", "portfolio", "Optimise 5 strategies, backtest, recommend, allocate",
-                         lambda st: steps.portfolio_step(st["request"], st["data"], st["quant"]),
+                         lambda st: steps.portfolio_step(st["request"], st["data"], st["quant"],st.get("rag")),
                          lambda st: f"risk {st['request'].risk_tolerance}%, cap {st['request'].max_allocation}%",
                          lambda r: f"recommended {r['recommended']}; "
                                    f"{sum(1 for v in r['strategies'].values() if v['success'])}/5 feasible")
@@ -170,9 +174,9 @@ def build_graph():
 _GRAPH = None
 
 
-def run_workflow(request, analysis_id: str) -> WorkflowState:
+def run_workflow(request, analysis_id: str, inputs=None) -> WorkflowState:
     global _GRAPH
     if _GRAPH is None:
         _GRAPH = build_graph()
-    return _GRAPH.invoke({"request": request, "analysis_id": analysis_id, "done": [], "logs": []},
+    return _GRAPH.invoke({"inputs":inputs,"request": request, "analysis_id": analysis_id, "done": [], "logs": []},
                          config={"recursion_limit": 25})

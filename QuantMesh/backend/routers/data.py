@@ -14,8 +14,8 @@ router = APIRouter(tags=["data"], dependencies=[Depends(rate_limit)])
 
 
 def _data(body: DataCollectRequest) -> dict:
-    if body.period_years not in (1, 3, 5):
-        raise HTTPException(status_code=422, detail="period_years must be 1, 3 or 5")
+    if body.period_years not in (1, 2, 3, 5):
+        raise HTTPException(status_code=422, detail="period_years must be 1, 2, 3 or 5")
     try:
         symbols = list(dict.fromkeys(normalize_symbol(t) for t in body.stocks))
     except InvalidTickerError as exc:

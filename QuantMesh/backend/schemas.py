@@ -34,8 +34,8 @@ class PortfolioRequest(BaseModel):
     @field_validator("period_years")
     @classmethod
     def _period(cls, v: int) -> int:
-        if v not in (1, 3, 5):
-            raise ValueError("period_years must be 1, 3 or 5")
+        if v not in (1, 2, 3, 5):
+            raise ValueError("period_years must be 1, 2, 3 or 5")
         return v
 
 

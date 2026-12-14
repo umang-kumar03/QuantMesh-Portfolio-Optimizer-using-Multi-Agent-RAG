@@ -57,6 +57,19 @@ def format_amount():
         pass
 
 
+def clear_uploads(group):
+    # A new native widget resets the browser file list and server-side value together.
+    st.session_state[group] += 1
+
+
+def upload_files(group, title, extensions):
+    generation = st.session_state.setdefault(group, 0)
+    files = st.file_uploader(title, type=extensions, accept_multiple_files=True, key=f"{group}_{generation}")
+    if len(files) > 1:
+        st.button("Clear All", key=f"clear_{group}", type="tertiary", on_click=clear_uploads, args=(group,))
+    return files
+
+
 def builder():
     with st.container(key="builder", border=True, gap="small"):
         st.html('<div class="buildtitle"><span>☷</span> Portfolio Builder</div>')
@@ -87,7 +100,8 @@ def builder():
         cap = b.slider(
             "Maximum Stock Allocation", 10, 100, 30, format="%d%%", help="The stock caps must add up to at least 100%."
         )
-        pdfs = c.file_uploader("Upload Financial Report (Optional)", type=["pdf"], accept_multiple_files=True)
+        with c:
+            pdfs = upload_files("reports_upload", "Upload Financial Report (Optional)", ["pdf"])
         reports = []
         if pdfs and stocks:
             for file in pdfs:
@@ -99,11 +113,13 @@ def builder():
                 kind = cols[2].selectbox("Period", ["Year", "Quarter"], key="kind" + key)
                 scope = cols[3].selectbox("Statements", ["Consolidated", "Standalone"], key="scope" + key)
                 reports.append((ticker, date, kind, scope, file.name, file))
-        with st.expander("Market dataset · Automatic (Yahoo Finance) or upload CSV / Excel"):
+        with st.expander(
+            "Market dataset · Automatic (Yahoo Finance) or upload CSV / Excel", key="market_section", on_change="rerun"
+        ):
             st.caption(
                 "Leave empty for automatic prices. Upload real historical data only. Include Stock, Date (YYYY-MM-DD), Open, High, Low, Close, Adj Close and Volume. Optional ^NSEI rows supply benchmark OHLC. Otherwise Yahoo supplies Nifty 50."
             )
-            files = st.file_uploader("Market files", type=["csv", "xlsx"], accept_multiple_files=True)
+            files = upload_files("market_upload", "Market files", ["csv", "xlsx"])
         if files:
             st.caption("Using uploaded equity data. Authenticity is user-supplied.")
         click = st.columns([1, 1.25, 1])[1].button(
@@ -118,8 +134,11 @@ def builder():
         tuple(f.file_id for f in files + pdfs),
         tuple(r[:4] for r in reports),
     )
-    if st.session_state.get("signature") != signature or click:
-        st.session_state.pop("analysis", None)
+    changed = st.session_state.get("signature") != signature
+    if (changed or click) and st.session_state.pop("analysis", None) is not None:
+        st.session_state.outdated = True
+    if not click and st.session_state.get("outdated"):
+        st.info("Previous results are outdated. Select Calculate Portfolio to update them.")
     if click:
         try:
             req = AnalysisRequest(amount(st.session_state.amount), stocks, years, risk, cap, bool(pdfs))
@@ -144,7 +163,7 @@ def builder():
                 return
             result.pop("inputs", None)
             result.update(request=asdict(req), data_mode="uploaded" if files else "live")
-            st.session_state.update(analysis=result, signature=signature)
+            st.session_state.update(analysis=result, signature=signature, outdated=False)
     return st.session_state.get("analysis")
 
 

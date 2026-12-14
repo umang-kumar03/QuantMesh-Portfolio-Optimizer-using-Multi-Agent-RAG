@@ -15,12 +15,17 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from quantmesh.data.basis import price_field
 from quantmesh.features.engineering import generate_features
 from quantmesh.ml.inference import historical_mean_estimate, predict_panel, stock_category
-from quantmesh.optimization.optimizer import (STRATEGIES, InfeasiblePortfolioError, check_feasibility,
-                                              horizon_risk_free, optimize_strategy)
-from quantmesh.risk.metrics import (cov_to_corr, covariance_matrix, drawdown_series, ewma_volatility,
-                                    historical_var_cvar)
+from quantmesh.optimization.optimizer import (
+    STRATEGIES,
+    InfeasiblePortfolioError,
+    check_feasibility,
+    horizon_risk_free,
+    optimize_strategy,
+)
+from quantmesh.risk.metrics import cov_to_corr, covariance_matrix, drawdown_series, ewma_volatility, historical_var_cvar
 
 TRADING_DAYS = 252
 
@@ -71,9 +76,13 @@ def run_backtest(panel: pd.DataFrame, market: pd.DataFrame, max_allocation_pct: 
     rf_annual = float(opt_cfg["risk_free_rate_annual"])
     rf_h = horizon_risk_free(rf_annual, horizon)
 
-    adj = _wide(panel, "Adj_Close").dropna(how="any")
-    factor = (_wide(panel, "Adj_Close") / _wide(panel, "Close")).reindex(adj.index)
-    adj_open = (_wide(panel, "Open") * factor).reindex(adj.index)
+    price = price_field(panel)
+    adj = _wide(panel, price).dropna(how="any")
+    adj_open = _wide(panel, "Open").reindex(adj.index)
+    if price == "Adj_Close":
+        adj_open = adj_open * (adj / _wide(panel, "Close").reindex(adj.index))
+    else:
+        artifact = None
     rets = adj.pct_change(fill_method=None)
     dates = adj.index
     if len(dates) < min_lb + k + 2:
@@ -209,7 +218,7 @@ def run_backtest(panel: pd.DataFrame, market: pd.DataFrame, max_allocation_pct: 
         "assumptions": {
             "initial_capital": capital, "rebalance_every_days": k,
             "transaction_cost_bps": cfg["transaction_cost_bps"], "slippage_bps": cfg["slippage_bps"],
-            "execution": "next session adjusted open", "lookback_days": lookback,
+            "execution": "next session adjusted open" if price == "Adj_Close" else "next session raw open", "lookback_days": lookback,
             "risk_model": "EWMA volatility + Ledoit-Wolf correlation (20-day horizon)",
             "expected_returns": "frozen ML model after its training cutoff if eligible, else shrunk historical mean",
             "model_cutoff": str(model_cutoff.date()) if model_cutoff is not None else None,

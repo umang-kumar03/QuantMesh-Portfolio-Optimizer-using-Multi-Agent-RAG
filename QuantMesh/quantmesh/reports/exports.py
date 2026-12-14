@@ -102,6 +102,10 @@ def build_pdf_report(result: dict) -> bytes:
         ["Backtesting", "Enabled" if req["enable_backtest"] else "Disabled"]], columns=["Setting", "Value"])
     story.append(_table(cfg, [5 * cm, 11 * cm]))
 
+    if result["data_mode"] == "uploaded":
+        from xml.sax.saxutils import escape
+        for warning in d["warnings"]:
+            story.append(Paragraph(escape(warning), body))
     if d:
         story.append(Paragraph("2-3. Companies and data quality", h2))
         qd = d["quality"]

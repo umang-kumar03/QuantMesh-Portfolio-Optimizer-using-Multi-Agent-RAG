@@ -1,5 +1,17 @@
 # QuantMesh single-page verification · 14 December 2026
 
+## NSE import verification · 14 December 2026
+
+Source [Ram9219 history at da4ed35](https://github.com/Ram9219/NIFTY-50-Stock-Market-Data-2000---2022-/tree/da4ed35f2474b2f9fafd85ccc15877b178f6ce69). To reproduce, select the default five stocks and upload RELIANCE.csv, TCS.csv, INFY.csv, HDFCBANK.csv and ITC.csv together. Leave the benchmark to Yahoo. [Dataset preview](screenshots/nse-import.png).
+
+The files each supplied 2,463 observations from 10 October 2012 through 7 October 2022. All had adjusted close and lacked a ticker column. On this run, 13 equity dates had no corresponding Yahoo Nifty 50 price. The inner intersection left 2,450 dates per company and 2,390 complete feature rows each. With default inputs, Minimum Variance was selected. The backtest ran from 10 April 2013 through 7 October 2022. The downloaded allocation including cash reconciled to ₹10,00,000. These results describe an archived period.
+
+A separate local check concatenated the same observations, added Symbol from the filenames, formatted dates as DD/MM/YYYY and omitted Adj Close. The workflow used unadjusted prices, no ML artifact and next-session raw opens. PDF generation succeeded. No test files or market snapshots are published here.
+
+The full suite passed all 90 tests in 126.35 seconds on Python 3.12.14. All 29 archival checksums matched.
+
+## Previous single-page run
+
 Python 3.12.14, live mode, no LLM credentials. All 85 tests passed in 137.72 seconds with `python -m pytest -o addopts='' -v tests`. All 29 published audit hashes matched. The ten new planner checks cover real Yahoo CSV/XLSX integration, rejected data, PDF evidence, scaling, fiscal headers, partial coverage, incompatible scopes, deterministic scoring, target adjustment, unchanged historical metrics and PDF export. Constructed financial rows and scores are confined to isolated software tests. The training smoke test uses temporary storage. Published models and closed holdouts were preserved.
 
 Streamlit AppTest exercised seven slider pairs including the 30/31 and 70/71 boundaries and infeasible caps. Chromium at 1536 and 390 px exercised the local root entry point with live Yahoo prices through 11 December. The default ₹10,00,000 example selected Risk Parity. Whole-share weights produced a 0.22% estimated 20-session return, 15.7% annualized volatility and ₹687.50 residual cash. CSV invested amounts including cash summed to ₹10,00,000 and weights to 1. The downloaded PDF opened with four pages. The local Streamlit process used about 347 MiB RSS after this single calculation, a point measurement without concurrent uploads. [Desktop](screenshots/desktop.png) · [Mobile](screenshots/mobile.png)

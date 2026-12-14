@@ -12,6 +12,7 @@ import pandas as pd
 
 from quantmesh.backtesting.engine import run_backtest
 from quantmesh.config import get_settings
+from quantmesh.data.basis import price_field
 from quantmesh.data.collector import collect_symbol
 from quantmesh.data.quality import clean_stock_data
 from quantmesh.database import db
@@ -100,7 +101,7 @@ def data_step(req: AnalysisRequest, min_stocks: int = 2, inputs=None) -> dict:
             raise ValueError("Use live mode and NSE symbols only.")
         min_stocks=len(req.stocks)
     if inputs and inputs.get("files"):
-        from quantmesh.data.uploads import aligned_upload
+        from quantmesh.data.uploads import UNADJUSTED, aligned_upload
 
         valid = req.stocks
         raw, market, excluded_dates = aligned_upload(inputs["files"], valid)
@@ -114,14 +115,18 @@ def data_step(req: AnalysisRequest, min_stocks: int = 2, inputs=None) -> dict:
                 raise ValueError("Nifty 50 download failed. Include ^NSEI rows.")
             market = db.load_index_prices(s.benchmark, start, end)
             market = market[market.Date.isin(raw.Date)]
-            missing = raw[~raw.Date.isin(market.Date)]
-            if not missing.empty:
-                if missing.Volume.ne(0).any() or market.empty:
-                    raise ValueError("Missing Yahoo Nifty 50 observations. Include ^NSEI rows.")
-                warnings.append(f"Excluded {missing.Date.nunique()} zero-volume dates outside the Yahoo benchmark calendar.")
+            if market.empty or not market.Source.eq("yahoo").all():
+                raise ValueError("No matching Yahoo Nifty 50 history. Include ^NSEI rows.")
+            excluded = raw.Date.nunique() - market.Date.nunique()
+            if excluded:
+                warnings.append(f"Excluded {excluded} trading dates without a matching Nifty 50 observation.")
                 raw = raw[raw.Date.isin(market.Date)]
                 start = str(raw.Date.min().date())
                 end = str((raw.Date.max() + pd.Timedelta(days=1)).date())
+        if price_field(raw) == "Close":
+            warnings.append(UNADJUSTED)
+        if (pd.Timestamp.today() - raw.Date.max()).days > 10:
+            warnings.append(f"Outdated prices through {raw.Date.max().date()}. Historical analysis only.")
         req.as_of = end
     else:
         for t in req.stocks:
@@ -187,12 +192,13 @@ def data_step(req: AnalysisRequest, min_stocks: int = 2, inputs=None) -> dict:
 # ------------------------------------------------------------------------------------------------
 def quant_step(data: dict) -> dict:
     s = get_settings()
-    artifact = load_artifact(str(s.model_artifact_path))
+    price = price_field(data["cleaned"])
+    artifact = load_artifact(str(s.model_artifact_path)) if price == "Adj_Close" else None
     if artifact and any(pd.Timestamp(artifact[k])>pd.Timestamp(data["latest_date"])
                         for k in ("training_target_cutoff","eligibility_known_from") if artifact.get(k)):
         artifact=None
     preds = estimate_expected_returns(data["features"], artifact, use_artifact=False)
-    prices = data["cleaned"].pivot(index="Date", columns="Stock", values="Adj_Close").sort_index()
+    prices = data["cleaned"].pivot(index="Date", columns="Stock", values=price).sort_index()
     mk = data["market"].set_index("Date")["Close"]
     risk_table, garch = stock_risk_table(prices, mk, s.risk, s.horizon)
     sigma, cov_info = horizon_covariance(prices, risk_table, s.risk, s.horizon)
@@ -222,7 +228,7 @@ def portfolio_step(req: AnalysisRequest, data: dict, quant: dict, evidence=None)
     backtest, bt_warning = None, None
     if req.enable_backtest:
         try:
-            panel = data["cleaned"][["Date", "Stock", "Open", "High", "Low", "Close", "Adj_Close", "Volume"]]
+            panel = data["cleaned"]
             bt_cfg = dict(s.backtesting)
             bt_cfg["initial_capital"] = float(req.investment_amount)
             backtest = run_backtest(panel, data["market"], float(req.max_allocation), profile.risk_aversion,

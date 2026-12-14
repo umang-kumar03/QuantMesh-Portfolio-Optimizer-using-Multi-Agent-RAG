@@ -12,7 +12,7 @@ import streamlit as st
 
 from frontend.formatting import inr, short
 from quantmesh.config import get_settings
-from quantmesh.data.uploads import aligned_upload, period_label
+from quantmesh.data.uploads import UNADJUSTED, aligned_upload, period_label
 from quantmesh.optimization.risk_profile import risk_profile
 from quantmesh.services.steps import AnalysisRequest, validate_request
 from quantmesh.utils.symbols import normalize_symbol
@@ -90,8 +90,9 @@ def historical_period(column, stocks, files):
     # Keep only date metadata between reruns. File IDs change even for same-name replacements.
     identity = (tuple(stocks), tuple(f.file_id for f in files))
     if state.get("upload_span", {}).get("id") != identity:
+        preview = []
         try:
-            raw, market, omitted = aligned_upload([(f.name, f.getvalue()) for f in files], stocks)
+            raw, market, omitted = aligned_upload([(f.name, f.getvalue()) for f in files], stocks, preview)
             first, last = raw.Date.min(), raw.Date.max()
             source = (
                 "Nifty 50 from upload"
@@ -101,15 +102,22 @@ def historical_period(column, stocks, files):
             caption = f"{first:%d %b %Y} – {last:%d %b %Y} · {raw.Date.nunique()} shared dates · {source}"
             if omitted:
                 caption += f" · {omitted} unshared dates excluded"
-            state.upload_span = {"id": identity, "label": period_label(first, last), "caption": caption}
+            state.upload_span = {
+                "id": identity,
+                "label": period_label(first, last),
+                "caption": caption,
+                "last": last,
+                "unadjusted": "Adj_Close" not in raw,
+            }
         except ValueError as exc:
             state.upload_span = {"id": identity, "error": str(exc)}
         except Exception:  # noqa: BLE001 - malformed Excel archives can raise library-specific errors
             state.upload_span = {"id": identity, "error": "Cannot read market files. Check CSV or XLSX format."}
+        state.upload_span["preview"] = preview
     span = state.upload_span
     if "error" in span:
         column.selectbox(title, ["Check uploaded data"], disabled=True)
-        column.error(span["error"])
+        st.error(span["error"])
         return None
     column.selectbox(title, [span["label"] + " (Auto-detected)"], disabled=True)
     column.caption(span["caption"])
@@ -157,16 +165,33 @@ def builder():
                 kind = cols[2].selectbox("Period", ["Year", "Quarter"], key="kind" + key)
                 scope = cols[3].selectbox("Statements", ["Consolidated", "Standalone"], key="scope" + key)
                 reports.append((ticker, date, kind, scope, file.name, file))
+        period_box = period_column.container()
         with st.expander(
             "Market dataset · Automatic (Yahoo Finance) or upload CSV / Excel", key="market_section", on_change="rerun"
         ):
             st.caption(
-                "Leave empty for automatic prices. Upload real historical data only. Include Stock, Date (YYYY-MM-DD), Open, High, Low, Close, Adj Close and Volume. Optional ^NSEI rows supply benchmark OHLC. Otherwise Yahoo supplies Nifty 50."
+                "Leave empty for automatic prices. Upload real historical data only. Include Date, Open, High, Low, Close and Volume. Use Stock, Symbol, Ticker or an exact ticker filename. Include Adj Close when available. Ambiguous dates use day first. Optional ^NSEI rows supply benchmark OHLC. Otherwise Yahoo supplies Nifty 50."
             )
             files = upload_files("market_upload", "Market files", ["csv", "xlsx"])
-        years = historical_period(period_column, stocks, files)
-        if files:
-            st.caption("Using uploaded equity data. Authenticity is user-supplied.")
+            years = historical_period(period_box, stocks, files)
+            if files:
+                span = st.session_state.upload_span
+                if span["preview"]:
+                    st.dataframe(pd.DataFrame(span["preview"]), hide_index=True, height="content")
+                for item in span["preview"]:
+                    if "Ignored" in item["Status"]:
+                        st.caption(item["File"] + " · " + item["Status"])
+        if files and years is not None:
+            last = span["last"]
+            stale = (pd.Timestamp.today() - last).days > 10
+            basis = "Unadjusted" if span["unadjusted"] else "Adjusted"
+            note = f"{basis} prices · Last shared trading date {last:%d %b %Y}"
+            if stale:
+                st.warning(note + " · Outdated data (over 10 days old). Historical analysis only.")
+            else:
+                st.caption(note)
+            if span["unadjusted"]:
+                st.warning(UNADJUSTED)
         click = st.columns([1, 1.25, 1])[1].button(
             "Calculate Portfolio", disabled=years is None, type="primary", icon=":material/calculate:", width="stretch"
         )
@@ -269,12 +294,13 @@ def allocation(r):
     Estimated 20-day return {ret:.2%} · Annualized volatility {vol:.1%} · Largest stock weight {w.max():.2%}<br>
     Nifty 50 realized price return {realized:.2%} ({market.Date.iloc[0].date()} to {market.Date.iloc[-1].date()}).</div></div>""")
     st.caption(
-        f"{', '.join(r['data']['data_sources'])} · Nifty 50 from {market.Source.iloc[0]} · Prices through {r['data']['latest_date']} · "
+        f"{', '.join(r['data']['data_sources'])} · Nifty 50 from {market.Source.iloc[0]} · {len(market)} aligned dates · Prices through {r['data']['latest_date']} · "
         + ", ".join(q["predictions"].Method.unique())
         + ". No trained ML model beat zero return on validation RMSE."
     )
     for warning in r["data"]["warnings"] + p["warnings"]:
-        st.warning(warning)
+        if warning != UNADJUSTED and not warning.startswith("Outdated prices"):
+            st.warning(warning)
 
 
 def details(r):

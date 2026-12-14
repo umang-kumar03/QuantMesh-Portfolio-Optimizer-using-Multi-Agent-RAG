@@ -9,6 +9,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from quantmesh.data.basis import price_field
+
 FEATURE_COLUMNS: list[str] = [
     "Return_1D", "Return_5D", "Return_10D", "Return_20D",
     "Lag_Return_1", "Lag_Return_2", "Lag_Return_3",
@@ -64,7 +66,7 @@ def _rsi(price: pd.Series, window: int = 14) -> pd.Series:
 
 def _per_stock(g: pd.DataFrame) -> pd.DataFrame:
     g = g.sort_values("Date").copy()
-    p = g["Adj_Close"]
+    p = g[price_field(g)]
     r = p.pct_change()
     g["Return_1D"] = r
     for k in (5, 10, 20):
@@ -99,7 +101,7 @@ def generate_features(stock_data: pd.DataFrame, market_data: pd.DataFrame) -> pd
     market_data: Date, Close for the benchmark (Nifty 50).
     Rows lacking enough history keep NaN features; callers decide whether to drop them.
     """
-    required = {"Date", "Stock", "Open", "High", "Low", "Adj_Close", "Volume"}
+    required = {"Date", "Stock", "Open", "High", "Low", price_field(stock_data), "Volume"}
     missing = required - set(stock_data.columns)
     if missing:
         raise ValueError(f"stock_data is missing columns: {sorted(missing)}")

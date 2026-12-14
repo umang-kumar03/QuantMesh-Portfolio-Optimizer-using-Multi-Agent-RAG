@@ -12,6 +12,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from quantmesh.data.basis import price_field
+
 PRICE_COLS = ["Open", "High", "Low", "Close", "Adj_Close"]
 NUMERIC_COLS = PRICE_COLS + ["Volume"]
 OHLC_TOLERANCE = 0.005
@@ -21,7 +23,9 @@ def clean_stock_data(df: pd.DataFrame, extreme_threshold: float = 0.20) -> tuple
     raw_n = int(len(df))
     out = df.copy()
     out["Date"] = pd.to_datetime(out["Date"], errors="coerce").dt.normalize()
-    for c in NUMERIC_COLS + [c for c in ["Nifty_Open", "Nifty_High", "Nifty_Low", "Nifty_Close"] if c in out]:
+    price = price_field(out)
+    prices = PRICE_COLS if price == "Adj_Close" else PRICE_COLS[:-1]
+    for c in prices + ["Volume"] + [c for c in ["Nifty_Open", "Nifty_High", "Nifty_Low", "Nifty_Close"] if c in out]:
         out[c] = pd.to_numeric(out[c], errors="coerce")
     missing = {c: int(out[c].isna().sum()) for c in out.columns if out[c].isna().any()}
     bad_date = out["Date"].isna()
@@ -31,8 +35,8 @@ def clean_stock_data(df: pd.DataFrame, extreme_threshold: float = 0.20) -> tuple
     duplicates = int(dup_mask.sum())
     out = out[~dup_mask & out["Date"].notna()]
 
-    price_missing = out[PRICE_COLS].isna().any(axis=1)
-    non_positive = (out[PRICE_COLS] <= 0).any(axis=1)
+    price_missing = out[prices].isna().any(axis=1)
+    non_positive = (out[prices] <= 0).any(axis=1)
     neg_volume = out["Volume"] < 0
     hi_lo = out["High"] < out["Low"]
     hi_bad = out["High"] < out[["Open", "Close"]].max(axis=1) * (1 - OHLC_TOLERANCE)
@@ -50,9 +54,9 @@ def clean_stock_data(df: pd.DataFrame, extreme_threshold: float = 0.20) -> tuple
     out = out[~invalid].copy()
 
     # Flags (kept)
-    ret = out.groupby("Stock")["Adj_Close"].pct_change()
+    ret = out.groupby("Stock")[price].pct_change()
     out["Extreme_Return_Flag"] = (ret.abs() > extreme_threshold).astype(int)
-    factor = out["Adj_Close"] / out["Close"]
+    factor = out[price] / out["Close"]
     factor_jump = factor.groupby(out["Stock"]).pct_change().abs() > 0.02
     benchmark_missing = int(out["Nifty_Close"].isna().sum()) if "Nifty_Close" in out else None
 

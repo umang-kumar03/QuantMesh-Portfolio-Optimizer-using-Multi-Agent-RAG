@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from quantmesh.config import get_settings
+from quantmesh.data.basis import price_field
 from quantmesh.features.engineering import FEATURE_COLUMNS, check_feature_compatibility, latest_feature_rows
 from quantmesh.ml.registry import load_artifact
 
@@ -45,12 +46,15 @@ def estimate_expected_returns(features: pd.DataFrame, artifact: dict | None = No
     horizon = s.horizon
     if use_artifact and artifact is None:
         artifact = load_artifact(str(s.model_artifact_path))
+    price = price_field(features)
+    if price == "Close":
+        artifact = None
     latest = latest_feature_rows(features)
     stocks = sorted(features["Stock"].unique())
 
     # Pooled mean for shrinkage: training-period mean from the artifact, else cross-sectional mean of own estimates.
     pooled = artifact.get("pooled_training_mean") if artifact else None
-    own = {st: historical_mean_estimate(features.loc[features["Stock"] == st, "Adj_Close"], horizon,
+    own = {st: historical_mean_estimate(features.loc[features["Stock"] == st, price], horizon,
                                         int(fb["trailing_days"]), None, 0.0) for st in stocks}
     if pooled is None:
         pooled = float(np.mean(list(own.values()))) if own else 0.0
@@ -66,7 +70,7 @@ def estimate_expected_returns(features: pd.DataFrame, artifact: dict | None = No
         cat = stock_category(st)
         row = latest[latest["Stock"] == st]
         warnings = []
-        fb_value = historical_mean_estimate(features.loc[features["Stock"] == st, "Adj_Close"], horizon,
+        fb_value = historical_mean_estimate(features.loc[features["Stock"] == st, price], horizon,
                                             int(fb["trailing_days"]), pooled, float(fb["shrinkage_to_pooled_mean"]))
         method, value, as_of = FALLBACK_METHOD, fb_value, None
         if row.empty:
